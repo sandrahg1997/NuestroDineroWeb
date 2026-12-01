@@ -8,6 +8,13 @@ export type ChangelogEntry = {
 // `version` debe ser único y ordenable (usamos fecha YYYY-MM-DD); `date` es el texto que se muestra.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2026-12-01",
+    date: "1 de diciembre de 2026",
+    items: [
+      "Corregido: en Categorías ya puedes eliminar cualquier categoría del espacio, también las iniciales. Antes de borrar te avisamos de lo que cambia: los movimientos quedan sin categoría y se borran sus presupuestos.",
+    ],
+  },
+  {
     version: "2026-11-29",
     date: "29 de noviembre de 2026",
     items: [

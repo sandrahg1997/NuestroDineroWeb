@@ -34,12 +34,11 @@ export default function CategoryManager({ householdId, initial }: { householdId:
     setSaving(false);
   }
   async function remove(c: Category) {
-    if (c.is_default) return toast("Las categorías iniciales no se eliminan; puedes crear otras nuevas.", "error");
     if (
-      !(await confirm(`¿Eliminar ${c.name}? Los movimientos conservarán sus datos, pero quedarán sin categoría.`, {
-        confirmLabel: "Eliminar",
-        danger: true,
-      }))
+      !(await confirm(
+        `¿Eliminar ${c.name}? Sus movimientos y recurrentes se conservan, pero quedarán sin categoría. También se borrarán sus presupuestos y las reglas de comercios que la usen, y los retos ligados a ella dejarán de filtrar por categoría.`,
+        { confirmLabel: "Eliminar", danger: true }
+      ))
     )
       return;
     setDeletingId(c.id);
@@ -124,7 +123,7 @@ export default function CategoryManager({ householdId, initial }: { householdId:
                 type="button"
                 className="btn btn-ghost expense"
                 onClick={() => remove(c)}
-                disabled={c.is_default || deletingId === c.id}
+                disabled={deletingId === c.id}
               >
                 {deletingId === c.id ? <LoaderCircle size={16} className="spin" /> : <Trash2 size={16} />}
               </button>
