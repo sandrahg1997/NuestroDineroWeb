@@ -133,3 +133,11 @@ export function notifyPartnerActivity(transactionId: string) {
     keepalive: true,
   }).catch(() => {});
 }
+
+// El concepto es opcional al escribir, pero se guarda siempre con algo para que
+// ninguna lista quede sin nombre: lo escrito, el primer sustituto que no esté
+// vacío (comercio, categoría…) o el tipo de movimiento.
+export function conceptOrDefault(concept: string, type: "expense" | "income", ...fallbacks: (string | undefined)[]) {
+  const first = [concept, ...fallbacks].map((v) => v?.trim()).find(Boolean);
+  return first ?? (type === "income" ? "Ingreso" : "Gasto");
+}

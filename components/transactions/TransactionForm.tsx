@@ -132,7 +132,7 @@ export default function TransactionForm({
         </div>
         <div className="form-grid">
           <div className="field">
-            <label htmlFor="tm-concept">Concepto</label>
+            <label htmlFor="tm-concept">Concepto (opcional)</label>
             <input
               id="tm-concept"
               className="input"
@@ -140,7 +140,6 @@ export default function TransactionForm({
               autoFocus
               value={form.concept}
               onChange={(e) => setForm({ ...form, concept: e.target.value })}
-              required
             />
           </div>
           <div className="field">

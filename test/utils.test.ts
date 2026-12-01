@@ -10,6 +10,7 @@ import {
   transactionsHref,
   categoryColor,
   defaultPeriodName,
+  conceptOrDefault,
 } from "@/lib/utils";
 
 describe("claves de fecha", () => {
@@ -111,5 +112,19 @@ describe("defaultPeriodName", () => {
 
   it("un rango parcial se nombra con las dos fechas", () => {
     expect(defaultPeriodName("2026-01-05", "2026-01-20")).toBe("05/01/2026 – 20/01/2026");
+  });
+});
+
+describe("conceptOrDefault", () => {
+  it("respeta lo escrito, sin espacios sobrantes", () => {
+    expect(conceptOrDefault("  Cena  ", "expense", "Mercadona")).toBe("Cena");
+  });
+  it("usa el primer sustituto que no esté vacío", () => {
+    expect(conceptOrDefault("", "expense", "Mercadona", "Supermercado")).toBe("Mercadona");
+    expect(conceptOrDefault(" ", "expense", "  ", "Supermercado")).toBe("Supermercado");
+  });
+  it("sin sustitutos usa el tipo", () => {
+    expect(conceptOrDefault("", "expense", "", undefined)).toBe("Gasto");
+    expect(conceptOrDefault("", "income")).toBe("Ingreso");
   });
 });

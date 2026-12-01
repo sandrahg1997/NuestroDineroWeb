@@ -12,6 +12,7 @@ export const changelog: ChangelogEntry[] = [
     date: "1 de diciembre de 2026",
     items: [
       "Corregido: en Categorías ya puedes eliminar cualquier categoría del espacio, también las iniciales. Antes de borrar te avisamos de lo que cambia: los movimientos quedan sin categoría y se borran sus presupuestos.",
+      "Mejorado: el concepto ya no es obligatorio en movimientos ni en recurrentes. Si lo dejas vacío se usa el comercio, la categoría o «Gasto»/«Ingreso».",
     ],
   },
   {

@@ -4,7 +4,7 @@ import { compareTransactions, nextSort } from "@/lib/transaction-sort";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Transaction, TransactionType } from "@/lib/types";
 import Money from "@/components/Money";
-import { dateKey, notifyPartnerActivity, TRANSACTION_LIST_FIELDS } from "@/lib/utils";
+import { conceptOrDefault, dateKey, notifyPartnerActivity, TRANSACTION_LIST_FIELDS } from "@/lib/utils";
 import {
   amountValue,
   loadSavedFilters,
@@ -240,10 +240,11 @@ export default function TransactionManager({
       return;
     }
 
+    const categoryName = categories.find((c) => c.id === submitted.category_id)?.name;
     const payload = {
       household_id: householdId,
       user_id: userId,
-      concept: submitted.concept.trim(),
+      concept: conceptOrDefault(submitted.concept, submitted.type, submitted.merchant, categoryName),
       amount,
       date: submitted.date,
       category_id: submitted.category_id || null,

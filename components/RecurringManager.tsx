@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Category, Frequency, RecurringTransaction, TransactionType } from "@/lib/types";
 import { LoaderCircle, Pencil, Plus, Trash2, X } from "lucide-react";
 import Money from "@/components/Money";
-import { dateKey, monthlyEquivalent } from "@/lib/utils";
+import { conceptOrDefault, dateKey, monthlyEquivalent } from "@/lib/utils";
 import { daysUntil, dueLabel, frequencyLabel, isFinished, parseAmount, sortRecurring } from "@/lib/recurring";
 import { trapFocus, useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
@@ -124,7 +124,7 @@ export default function RecurringManager({
       !!original && isFinished(original) && !isFinished({ next_date: form.next_date, end_date: endDate });
     const payload = {
       household_id: householdId,
-      concept: form.concept,
+      concept: conceptOrDefault(form.concept, form.type, categories.find((c) => c.id === form.category_id)?.name),
       amount,
       category_id: form.category_id || null,
       type: form.type,
@@ -414,13 +414,12 @@ export default function RecurringManager({
             </div>
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="recurringmanager-concepto">Concepto</label>
+                <label htmlFor="recurringmanager-concepto">Concepto (opcional)</label>
                 <input
                   id="recurringmanager-concepto"
                   className="input"
                   value={form.concept}
                   onChange={(e) => setForm({ ...form, concept: e.target.value })}
-                  required
                 />
               </div>
               <div className="field">

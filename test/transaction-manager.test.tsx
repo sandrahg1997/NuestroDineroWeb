@@ -100,7 +100,7 @@ describe("TransactionManager", () => {
   it("un movimiento nuevo aparece en la lista antes de que responda el servidor", async () => {
     setup([]);
     fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
-    fireEvent.change(screen.getByLabelText("Concepto"), { target: { value: "Gasolina" } });
+    fireEvent.change(screen.getByLabelText("Concepto (opcional)"), { target: { value: "Gasolina" } });
     fireEvent.change(screen.getByLabelText("Importe"), { target: { value: "40" } });
     fireEvent.submit(screen.getByRole("dialog"));
 
@@ -114,15 +114,28 @@ describe("TransactionManager", () => {
     expect(saved?.getAttribute("aria-busy")).toBeNull();
   });
 
+  it("deja guardar sin concepto y pone un nombre a la fila", () => {
+    setup([]);
+    fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
+    fireEvent.change(screen.getByLabelText("Importe"), { target: { value: "40" } });
+    // Sin campos obligatorios pendientes: el navegador dejaría enviar el formulario.
+    expect((screen.getByRole("dialog") as HTMLFormElement).checkValidity()).toBe(true);
+    fireEvent.submit(screen.getByRole("dialog"));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    // "Gasto" sale también en la columna Tipo, así que miramos el botón de la fila.
+    expect(screen.getByRole("button", { name: "Eliminar Gasto" })).toBeTruthy();
+  });
+
   it("si el servidor rechaza el alta, la fila se quita y el formulario vuelve con lo escrito", async () => {
     setup([]);
     fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
-    fireEvent.change(screen.getByLabelText("Concepto"), { target: { value: "Gasolina" } });
+    fireEvent.change(screen.getByLabelText("Concepto (opcional)"), { target: { value: "Gasolina" } });
     fireEvent.change(screen.getByLabelText("Importe"), { target: { value: "40" } });
     fireEvent.submit(screen.getByRole("dialog"));
 
     await act(async () => resolveInsert({ data: null, error: { message: "Sin conexión" } }));
     expect(screen.getByRole("alert").textContent).toContain("Sin conexión");
-    expect((screen.getByLabelText("Concepto") as HTMLInputElement).value).toBe("Gasolina");
+    expect((screen.getByLabelText("Concepto (opcional)") as HTMLInputElement).value).toBe("Gasolina");
   });
 });
