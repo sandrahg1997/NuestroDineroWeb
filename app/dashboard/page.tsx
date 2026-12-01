@@ -1,19 +1,14 @@
 import AppShell from "@/components/AppShell";
 import DashboardChartsLoader from "@/components/DashboardChartsLoader";
 import InsightCarousel, { type Insight } from "@/components/InsightCarousel";
-import InterestForecastCard from "@/components/InterestForecastCard";
 import HeroMark from "@/components/HeroMark";
 import Money from "@/components/Money";
 import PeriodPicker from "@/components/PeriodPicker";
 import PageHeader from "@/components/PageHeader";
 import { getSessionContext } from "@/lib/data";
-import { fetchAll } from "@/lib/fetch-all";
 import { computeForecast } from "@/lib/forecast";
 import { daysLeftLabel, pickFeaturedGoal, type Contribution, type Goal } from "@/lib/goals";
-import type { InterestMovement, InterestPayment } from "@/lib/interest";
-import { forecastInterest } from "@/lib/interest-forecast";
 import { computePeriodSummary } from "@/lib/period-summary";
-import { todayInSpain } from "@/lib/push";
 import type { Frequency, Period } from "@/lib/types";
 import {
   categoryColor,
@@ -83,10 +78,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       .eq("household_id", householdId),
     supabase.from("savings_contributions").select("goal_id,amount").eq("household_id", householdId),
   ]);
-  // Cuenta remunerada: alta rápida de ingreso y previsión por intereses (sin la migración, viene vacío).
+  // Cuenta remunerada: alta rápida de ingreso y sin previsión de cierre (sin la migración, viene vacío).
   const investmentPromise = supabase
     .from("investment_settings")
-    .select("*")
+    .select("is_investment")
     .eq("household_id", householdId)
     .maybeSingle();
   const [{ count: pendingCount }, summary, { data: previousTx }, { data: activeRecurring }] = await Promise.all([
@@ -162,34 +157,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const periodInProgress = todayKey >= selectedStart && todayKey <= selectedEnd;
   const daysLeft = Math.max(0, Math.round((rangeEnd.getTime() - today.getTime()) / 86400000));
 
-  // En una cuenta remunerada la previsión es de intereses, no de gasto del día a día.
-  let interestForecast: ReturnType<typeof forecastInterest> = null;
-  if (investment?.is_investment && periodInProgress) {
-    const [movements, payments] = await Promise.all([
-      fetchAll((from, to) =>
-        supabase
-          .from("transactions")
-          .select("id,date,type,amount")
-          .eq("household_id", householdId)
-          .order("date")
-          .order("id")
-          .range(from, to)
-      ),
-      supabase.from("interest_payments").select("*").eq("household_id", householdId),
-    ]);
-    // Con datos a medias saldría mal: mejor no enseñar la previsión.
-    if (!movements.error && !payments.error)
-      interestForecast = forecastInterest({
-        movements: (movements.data ?? []) as InterestMovement[],
-        recurring: recurringRows,
-        payments: (payments.data ?? []) as InterestPayment[],
-        settings: investment,
-        today: todayInSpain(),
-        start: selectedStart,
-        end: selectedEnd,
-      });
-  }
-
+  // La previsión estima gasto del día a día: no aplica a una cuenta remunerada.
   const forecast =
     periodInProgress && !investment?.is_investment
       ? computeForecast({
@@ -391,8 +359,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <span className={`metric-badge ${savings.className}`}>{savings.label}</span>
         </article>
       </section>
-
-      {interestForecast && <InterestForecastCard forecast={interestForecast} periodLabel={periodLabel} />}
 
       {forecast && (
         <section className="card forecast-card">
