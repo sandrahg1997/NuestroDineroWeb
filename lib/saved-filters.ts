@@ -12,6 +12,8 @@ export type SavedFilter = {
   type: TypeFilter;
   /** Id de categoría, "__none" (sin categoría) o "" (todas). */
   category: string;
+  /** Categoría que se deja fuera: id, "__none" o "" (ninguna). */
+  exclude: string;
   amountMin: string;
   amountMax: string;
   datePreset: DatePreset | null;
@@ -22,7 +24,7 @@ export type SavedFilter = {
 export type FilterState = Pick<
   SavedFilter,
   "query" | "type" | "category" | "amountMin" | "amountMax" | "dateFrom" | "dateTo"
->;
+> & { exclude?: string };
 
 export const NO_CATEGORY = "__none";
 export const PRESET_LABELS: Record<DatePreset, string> = {
@@ -77,6 +79,7 @@ export function makeSavedFilter(
     query: state.query.trim(),
     type: state.type,
     category: state.category,
+    exclude: state.exclude ?? "",
     amountMin: state.amountMin,
     amountMax: state.amountMax,
     datePreset,
@@ -89,11 +92,12 @@ export function makeSavedFilter(
 // ignora en vez de dejar la lista vacía sin explicación.
 export function resolveSavedFilter(saved: SavedFilter, today: string, categoryIds: Set<string>): FilterState {
   const range = saved.datePreset ? presetRange(saved.datePreset, today) : null;
-  const categoryOk = saved.category === "" || saved.category === NO_CATEGORY || categoryIds.has(saved.category);
+  const known = (id: string) => (id === NO_CATEGORY || categoryIds.has(id) ? id : "");
   return {
     query: saved.query,
     type: saved.type,
-    category: categoryOk ? saved.category : "",
+    category: known(saved.category),
+    exclude: known(saved.exclude),
     amountMin: saved.amountMin,
     amountMax: saved.amountMax,
     dateFrom: range?.from ?? saved.dateFrom,
@@ -130,6 +134,8 @@ export function parseSavedFilters(raw: string | null): SavedFilter[] {
       query: f.query.slice(0, 120),
       type: f.type,
       category: f.category,
+      // Los filtros guardados antes de poder excluir no lo traen.
+      exclude: typeof f.exclude === "string" ? f.exclude : "",
       amountMin: f.amountMin,
       amountMax: f.amountMax,
       datePreset: preset,

@@ -34,6 +34,9 @@ const NO_PERIODS: PeriodOption[] = [];
 
 type PendingDelete = { row: Transaction; timer: ReturnType<typeof setTimeout> };
 
+const inCategory = (r: Transaction, category: string) =>
+  category === NO_CATEGORY ? !r.category_id : r.category_id === category;
+
 export default function TransactionManager({
   householdId,
   userId,
@@ -161,7 +164,7 @@ export default function TransactionManager({
   }
 
   const filtered = useMemo(() => {
-    const { type, category, dateFrom, dateTo, sort } = filters;
+    const { type, category, exclude, dateFrom, dateTo, sort } = filters;
     const min = amountValue(filters.amountMin);
     const max = amountValue(filters.amountMax);
     return rows
@@ -171,7 +174,8 @@ export default function TransactionManager({
         return (
           (!debouncedQuery || text.includes(debouncedQuery.toLowerCase())) &&
           (type === "all" || r.type === type) &&
-          (!category || (category === NO_CATEGORY ? !r.category_id : r.category_id === category)) &&
+          (!category || inCategory(r, category)) &&
+          (!exclude || !inCategory(r, exclude)) &&
           (min === null || Number(r.amount) >= min) &&
           (max === null || Number(r.amount) <= max) &&
           (!dateFrom || dateValue >= dateFrom) &&
@@ -188,11 +192,10 @@ export default function TransactionManager({
     const lines: string[] = [];
     if (debouncedQuery.trim()) lines.push(`Búsqueda: ${debouncedQuery.trim()}`);
     if (filters.type !== "all") lines.push(`Tipo: ${filters.type === "expense" ? "Gastos" : "Ingresos"}`);
-    if (filters.category) {
-      const name =
-        filters.category === NO_CATEGORY ? "Sin categoría" : categories.find((c) => c.id === filters.category)?.name;
-      lines.push(`Categoría: ${name ?? filters.category}`);
-    }
+    const categoryName = (id: string) =>
+      id === NO_CATEGORY ? "Sin categoría" : (categories.find((c) => c.id === id)?.name ?? id);
+    if (filters.category) lines.push(`Categoría: ${categoryName(filters.category)}`);
+    if (filters.exclude) lines.push(`Sin contar la categoría: ${categoryName(filters.exclude)}`);
     if (filters.amountMin) lines.push(`Importe mínimo: ${filters.amountMin}`);
     if (filters.amountMax) lines.push(`Importe máximo: ${filters.amountMax}`);
     if (filters.dateFrom) lines.push(`Desde: ${filters.dateFrom}`);

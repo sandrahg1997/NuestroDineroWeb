@@ -159,6 +159,15 @@ describe("TransactionManager", () => {
     }
   });
 
+  it("excluir una categoría la quita de la lista y de los totales", () => {
+    setup([row("t1", "Mercadona"), { ...row("t2", "Cine"), category_id: "c1" }]);
+    fireEvent.change(screen.getByLabelText("Excluir categoría"), { target: { value: "__none" } });
+    expect(hasRow("Mercadona")).toBe(false);
+    expect(hasRow("Cine")).toBe(true);
+    const totals = screen.getByText("1 movimiento", { selector: "span" }).parentElement?.textContent ?? "";
+    expect(totals.replace(/\s/g, " ")).toContain("Gastado 12,50 €");
+  });
+
   it("si el servidor rechaza el alta, la fila se quita y el formulario vuelve con lo escrito", async () => {
     setup([]);
     fireEvent.click(screen.getByRole("button", { name: "Añadir" }));

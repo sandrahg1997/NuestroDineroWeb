@@ -8,6 +8,13 @@ export type ChangelogEntry = {
 // `version` debe ser único y ordenable (usamos fecha YYYY-MM-DD); `date` es el texto que se muestra.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2026-12-01.3",
+    date: "1 de diciembre de 2026",
+    items: [
+      "Nuevo: en los filtros de Movimientos puedes excluir una categoría. La lista, los totales y el Excel dejan fuera sus movimientos.",
+    ],
+  },
+  {
     version: "2026-12-01.2",
     date: "1 de diciembre de 2026",
     items: [

@@ -8,6 +8,8 @@ import { dateKey } from "@/lib/utils";
 export type Filters = {
   type: "all" | TransactionType;
   category: string;
+  /** Categoría que se deja fuera. */
+  exclude: string;
   dateFrom: string;
   dateTo: string;
   amountMin: string;
@@ -20,6 +22,7 @@ export type PeriodOption = { id: string; name: string; start_date: string; end_d
 export const NO_FILTERS: Filters = {
   type: "all",
   category: "",
+  exclude: "",
   dateFrom: "",
   dateTo: "",
   amountMin: "",
@@ -28,8 +31,13 @@ export const NO_FILTERS: Filters = {
 };
 
 export function activeFilterCount(f: Filters) {
-  return [f.type !== "all", !!f.category, !!(f.dateFrom || f.dateTo), !!(f.amountMin || f.amountMax)].filter(Boolean)
-    .length;
+  return [
+    f.type !== "all",
+    !!f.category,
+    !!f.exclude,
+    !!(f.dateFrom || f.dateTo),
+    !!(f.amountMin || f.amountMax),
+  ].filter(Boolean).length;
 }
 
 export default function TransactionFilters({
@@ -45,6 +53,11 @@ export default function TransactionFilters({
   categories: Category[];
   periods: PeriodOption[];
 }) {
+  // Hay nombres repetidos entre gastos e ingresos («Otros»): se distinguen.
+  const label = (c: Category) =>
+    categories.some((x) => x.id !== c.id && x.name === c.name)
+      ? `${c.name} (${c.type === "expense" ? "gasto" : "ingreso"})`
+      : c.name;
   // El periodo no es un filtro aparte: rellena Desde/Hasta y se reconoce por ellas.
   const selectedPeriod = periods.find((p) => p.start_date === filters.dateFrom && p.end_date === filters.dateTo);
   const today = dateKey();
@@ -73,13 +86,37 @@ export default function TransactionFilters({
           id="tf-category"
           className="select"
           value={filters.category}
-          onChange={(e) => onChange({ category: e.target.value })}
+          onChange={(e) => {
+            const category = e.target.value;
+            // Pedir y excluir la misma dejaría la lista vacía.
+            onChange(category && category === filters.exclude ? { category, exclude: "" } : { category });
+          }}
         >
           <option value="">Todas las categorías</option>
           <option value={NO_CATEGORY}>Sin categoría</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {label(c)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="tf-exclude">Excluir categoría</label>
+        <select
+          id="tf-exclude"
+          className="select"
+          value={filters.exclude}
+          onChange={(e) => {
+            const exclude = e.target.value;
+            onChange(exclude && exclude === filters.category ? { exclude, category: "" } : { exclude });
+          }}
+        >
+          <option value="">Ninguna</option>
+          <option value={NO_CATEGORY}>Sin categoría</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {label(c)}
             </option>
           ))}
         </select>
@@ -192,7 +229,15 @@ export default function TransactionFilters({
           className="btn btn-ghost"
           style={{ alignSelf: "end" }}
           onClick={() =>
-            onChange({ type: "all", category: "", dateFrom: "", dateTo: "", amountMin: "", amountMax: "" })
+            onChange({
+              type: "all",
+              category: "",
+              exclude: "",
+              dateFrom: "",
+              dateTo: "",
+              amountMin: "",
+              amountMax: "",
+            })
           }
         >
           Limpiar filtros

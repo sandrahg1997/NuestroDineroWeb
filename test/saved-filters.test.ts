@@ -67,6 +67,15 @@ describe("guardar y aplicar", () => {
     const none = makeSavedFilter("x", state({ category: "__none" }), TODAY, "id4");
     expect(resolveSavedFilter(none, TODAY, new Set()).category).toBe("__none");
   });
+  it("guarda la categoría excluida y la ignora si ya no existe", () => {
+    const saved = makeSavedFilter("x", state({ exclude: "c1" }), TODAY, "id6");
+    expect(resolveSavedFilter(saved, TODAY, new Set(["c1"])).exclude).toBe("c1");
+    expect(resolveSavedFilter(saved, TODAY, new Set()).exclude).toBe("");
+  });
+  it("lee filtros guardados antes de poder excluir", () => {
+    const { exclude: _, ...old } = makeSavedFilter("x", state(), TODAY, "id7");
+    expect(parseSavedFilters(JSON.stringify([old]))[0].exclude).toBe("");
+  });
   it("recorta el nombre y la búsqueda", () => {
     const saved = makeSavedFilter("  " + "a".repeat(60) + "  ", state({ query: "  hola  " }), TODAY, "id5");
     expect(saved.name).toHaveLength(40);
