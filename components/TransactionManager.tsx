@@ -217,6 +217,8 @@ export default function TransactionManager({
     () => filtered.filter((r) => r.type === "income").reduce((total, r) => total + Number(r.amount), 0),
     [filtered]
   );
+  // En céntimos para que una diferencia de cero no salga como "-0,00 €".
+  const filteredDifference = Math.round((filteredIncome - filteredExpense) * 100) / 100;
 
   // Categorías más usadas, para acceso rápido al crear un movimiento.
   const frequentCategories = useMemo(() => {
@@ -462,6 +464,11 @@ export default function TransactionManager({
           {filteredIncome > 0 && (
             <span className="income">
               Ingresado <Money value={filteredIncome} />
+            </span>
+          )}
+          {filtered.length > 0 && (
+            <span className={filteredDifference < 0 ? "expense" : "income"}>
+              Diferencia <Money value={filteredDifference} />
             </span>
           )}
         </div>

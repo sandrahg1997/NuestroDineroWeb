@@ -127,8 +127,8 @@ export default function BackupSettings({ householdId, userId }: { householdId: s
         </p>
       )}
       <p className="subtitle" style={{ marginTop: 10, fontSize: 12 }}>
-        No incluye retos, reuniones, pagos pendientes de Apple Pay ni el texto de los tickets escaneados. Esta copia
-        tiene todos tus datos financieros: no la compartas.
+        No incluye pagos pendientes de Apple Pay ni el texto de los tickets escaneados. Esta copia tiene todos tus datos
+        financieros: no la compartas.
       </p>
     </div>
   );

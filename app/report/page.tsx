@@ -59,24 +59,22 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const prevStart = previousPeriod?.start_date ?? shiftDays(period.start_date, -days);
   const prevEnd = previousPeriod?.end_date ?? shiftDays(period.start_date, -1);
 
-  const [summary, { data: previousRows }, { data: goalRows }, { data: contributionRows }, { data: review }] =
-    await Promise.all([
-      computePeriodSummary(supabase, householdId, period.start_date, period.end_date, period.id),
-      fetchAll((from, to) =>
-        supabase
-          .from("transactions")
-          .select("type,amount")
-          .eq("household_id", householdId)
-          .gte("date", prevStart)
-          .lte("date", prevEnd)
-          .order("id")
-          .range(from, to)
-      ),
-      // Si las tablas de objetivos aún no existen, vienen vacías.
-      supabase.from("savings_goals").select("*").eq("household_id", householdId).order("created_at"),
-      supabase.from("savings_contributions").select("*").eq("household_id", householdId),
-      supabase.from("period_reviews").select("agreements").eq("period_id", period.id).maybeSingle(),
-    ]);
+  const [summary, { data: previousRows }, { data: goalRows }, { data: contributionRows }] = await Promise.all([
+    computePeriodSummary(supabase, householdId, period.start_date, period.end_date, period.id),
+    fetchAll((from, to) =>
+      supabase
+        .from("transactions")
+        .select("type,amount")
+        .eq("household_id", householdId)
+        .gte("date", prevStart)
+        .lte("date", prevEnd)
+        .order("id")
+        .range(from, to)
+    ),
+    // Si las tablas de objetivos aún no existen, vienen vacías.
+    supabase.from("savings_goals").select("*").eq("household_id", householdId).order("created_at"),
+    supabase.from("savings_contributions").select("*").eq("household_id", householdId),
+  ]);
 
   const rows = summary.rows as unknown as ReportRow[];
   const report = buildReportData(rows, previousRows?.length ? previousRows : null, days);
@@ -90,7 +88,6 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         .reduce((t, c) => t + Number(c.amount), 0),
     };
   });
-  const agreements = (review?.agreements ?? "").trim();
   const householdName = households.find((h) => h.household_id === householdId)?.name ?? "Nuestro hogar";
   const recent = periods.slice(-6).reverse();
   const excelSheets = reportSheets({
@@ -107,7 +104,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       <div className="no-print">
         <PageHeader
           title="Informe del periodo"
-          subtitle="Un resumen para guardar en PDF o imprimir y llevar a la reunión."
+          subtitle="Un resumen para guardar en PDF o imprimir."
           actions={
             <div className="toolbar no-print" style={{ gap: 8 }}>
               <ExportButton sheets={excelSheets} fileName={`ourmoney-informe-${period.start_date}.xlsx`} />
@@ -276,13 +273,6 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        {agreements && (
-          <section className="report-block">
-            <h2>Acuerdos de la reunión</h2>
-            <p className="review-agreements">{agreements}</p>
           </section>
         )}
       </article>

@@ -20,9 +20,7 @@ import {
   Users,
   Eye,
   EyeOff,
-  Handshake,
   LoaderCircle,
-  Trophy,
   CreditCard,
   Target,
 } from "lucide-react";
@@ -42,10 +40,11 @@ const items = [
   ["/goals", Target, "Objetivos"],
   ["/periods", CalendarRange, "Periodos"],
   ["/historico", History, "Histórico"],
-  ["/reunion", Handshake, "Reunión"],
-  ["/retos", Trophy, "Retos"],
   ["/settings", Settings, "Ajustes"],
 ] as const;
+
+// Barra inferior del móvil, en este orden. El resto va en «Más».
+const MOBILE_PRIMARY: string[] = ["/dashboard", "/transactions", "/pending", "/recurring"];
 
 // Distancia (ya amortiguada) que hay que tirar hacia abajo para recargar.
 const PULL_THRESHOLD = 64;
@@ -145,8 +144,8 @@ export default function AppShell({
     };
   }, [router]);
 
-  const primary = items.slice(0, 4);
-  const secondary = items.slice(4);
+  const primary = MOBILE_PRIMARY.flatMap((path) => items.filter(([href]) => href === path));
+  const secondary = items.filter(([href]) => !MOBILE_PRIMARY.includes(href));
   const moreActive = secondary.some(([href]) => pathname.startsWith(href));
 
   const toggleMore = () => setMore((current) => !current);
@@ -269,6 +268,11 @@ export default function AppShell({
           >
             <Icon size={20} />
             {label}
+            {href === "/pending" && pendingCount > 0 && (
+              <span className="nav-badge" aria-label={`${pendingCount} por confirmar`}>
+                {pendingCount}
+              </span>
+            )}
           </Link>
         ))}
 
@@ -280,9 +284,6 @@ export default function AppShell({
           aria-controls="mobile-more-menu"
         >
           <MoreHorizontal size={20} /> Más
-          {pendingCount > 0 && (
-            <span className="mobile-nav-dot" aria-label={`${pendingCount} pendientes por confirmar`} />
-          )}
         </button>
       </nav>
 
@@ -301,7 +302,6 @@ export default function AppShell({
               >
                 <Icon size={18} />
                 {label}
-                {href === "/pending" && pendingCount > 0 && <span className="nav-badge">{pendingCount}</span>}
               </Link>
             ))}
           </div>

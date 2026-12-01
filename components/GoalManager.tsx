@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ChevronDown, LoaderCircle, Minus, Pencil, Plus, Target, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import ExportButton from "./ExportButton";
@@ -42,23 +42,11 @@ export default function GoalManager({
   const [contribForm, setContribForm] = useState<ContribForm | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const params = useSearchParams();
   const goalRef = useRef<HTMLFormElement>(null);
   const contribRef = useRef<HTMLFormElement>(null);
   // Datos nuevos del servidor (tiempo real o tirar para recargar): sustituyen a los locales.
   useEffect(() => setGoals(initialGoals), [initialGoals]);
   useEffect(() => setContributions(initialContributions), [initialContributions]);
-
-  // Un enlace con ?contribute=<id> (desde la Reunión del mes) abre la aportación de ese objetivo.
-  const requested = params.get("contribute");
-  const handled = useRef<string | null>(null);
-  useEffect(() => {
-    if (!requested || handled.current === requested) return;
-    const goal = initialGoals.find((g) => g.id === requested);
-    if (!goal) return;
-    handled.current = requested;
-    setContribForm({ goal, mode: "add", amount: "", date: dateKey(), note: "" });
-  }, [requested, initialGoals]);
 
   const open = goalForm !== null || contribForm !== null;
   useEffect(() => {

@@ -9,7 +9,7 @@ import { fetchAll } from "@/lib/fetch-all";
 // AÑADE: nunca borra ni modifica nada de lo que ya hay.
 //
 // Incluye: categorías, periodos, presupuestos, movimientos, recurrentes, reglas de
-// comercio y objetivos de ahorro con sus aportaciones. No incluye: retos, reuniones,
+// comercio y objetivos de ahorro con sus aportaciones. No incluye:
 // pendientes de Apple Pay, preferencias, ni el texto OCR de los tickets.
 
 type Client = SupabaseClient<Database>;

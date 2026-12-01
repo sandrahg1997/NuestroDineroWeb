@@ -19,9 +19,7 @@ Aplicación web responsive para gastos e ingresos compartidos. Está hecha con *
 - PWA instalable en iPhone/Android con accesos rápidos a “Añadir gasto” y “Escanear ticket”.
 - Notificaciones push: actividad de la pareja e informe semanal (lunes a las 20:00).
 - Previsión de cierre del periodo en Inicio (recurrentes pendientes + ritmo de gasto).
-- Reunión del mes: revisión del periodo en pareja con propuestas y acuerdos guardados.
-- Retos en pareja con racha y ahorro estimado.
-- Objetivos de ahorro compartidos con progreso y cuota mensual (también en Inicio y en la Reunión del mes).
+- Objetivos de ahorro compartidos con progreso y cuota mensual (también en Inicio).
 - Filtros guardados en Movimientos (por dispositivo), con filtro de importe y fechas rápidas.
 - Informe del periodo imprimible / en PDF (`/report`).
 - Modo sin conexión de solo lectura (copia de las pantallas vistas, que se borra al cerrar sesión).
@@ -115,7 +113,7 @@ Para un widget nativo real habría que conservar una pequeña extensión iOS con
 
 ## Notificaciones push
 
-1. Ejecuta `supabase/migrations/2026-10-02-push-reunion-retos.sql` en el SQL Editor (crea también las tablas de la Reunión del mes y de Retos).
+1. Ejecuta `supabase/migrations/2026-10-02-push-reunion-retos.sql` en el SQL Editor.
 2. Genera las claves VAPID **una sola vez**:
 
    ```bash

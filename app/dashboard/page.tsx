@@ -5,7 +5,6 @@ import HeroMark from "@/components/HeroMark";
 import Money from "@/components/Money";
 import PeriodPicker from "@/components/PeriodPicker";
 import PageHeader from "@/components/PageHeader";
-import { challengeProgress, type Challenge } from "@/lib/challenges";
 import { getSessionContext } from "@/lib/data";
 import { computeForecast } from "@/lib/forecast";
 import { daysLeftLabel, pickFeaturedGoal, type Contribution, type Goal } from "@/lib/goals";
@@ -79,13 +78,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       .eq("household_id", householdId),
     supabase.from("savings_contributions").select("goal_id,amount").eq("household_id", householdId),
   ]);
-  const [
-    { count: pendingCount },
-    summary,
-    { data: previousTx },
-    { data: activeRecurring },
-    { challenge, challengeTx },
-  ] = await Promise.all([
+  const [{ count: pendingCount }, summary, { data: previousTx }, { data: activeRecurring }] = await Promise.all([
     pendingCountPromise,
     computePeriodSummary(supabase, householdId, selectedStart, selectedEnd, periodId),
     supabase
@@ -99,28 +92,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       .select("type,amount,frequency,next_date,end_date")
       .eq("household_id", householdId)
       .eq("is_active", true),
-    // Si la tabla de retos aún no existe (migración sin aplicar) viene vacío.
-    // Sus gastos se piden encadenados aquí para no esperar a las demás consultas.
-    supabase
-      .from("challenges")
-      .select("*")
-      .eq("household_id", householdId)
-      .lte("start_date", todayKey)
-      .gte("end_date", todayKey)
-      .order("end_date")
-      .limit(1)
-      .then(async ({ data }) => {
-        const challenge = ((data ?? []) as Challenge[])[0];
-        if (!challenge) return { challenge: undefined, challengeTx: [] };
-        const { data: challengeTx } = await supabase
-          .from("transactions")
-          .select("type,amount,date,concept,merchant,category_id,recurring_id")
-          .eq("household_id", householdId)
-          .eq("type", "expense")
-          .gte("date", challenge.start_date)
-          .lte("date", todayKey);
-        return { challenge, challengeTx: challengeTx ?? [] };
-      }),
   ]);
 
   const [{ data: goalRows }, { data: goalContributions }] = await goalsPromise;
@@ -192,32 +163,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       })
     : null;
 
-  let challengeInsight: Insight | null = null;
-  if (challenge) {
-    const progress = challengeProgress(challenge, challengeTx, todayKey);
-    challengeInsight = {
-      icon: challenge.icon,
-      title: challenge.title,
-      text:
-        progress.status === "broken"
-          ? "Este reto se ha roto. ¡No pasa nada, probad otro!"
-          : `${progress.cleanStreak} ${progress.cleanStreak === 1 ? "día" : "días"} limpios · quedan ${progress.daysLeft} ${progress.daysLeft === 1 ? "día" : "días"}.`,
-      href: "/retos",
-    };
-  }
-
   const insights: Insight[] = [];
-
-  // Periodo cerrado o a punto de cerrarse: toca revisarlo juntos.
-  if (viewed && (!periodInProgress || daysLeft <= 2) && todayKey >= selectedStart) {
-    insights.push({
-      icon: "🤝",
-      title: "Toca la reunión del mes",
-      text: `Revisad juntos "${periodLabel}": qué fue bien, dónde os pasasteis y qué acordáis para el siguiente.`,
-      href: `/reunion?period=${viewed.id}`,
-    });
-  }
-  if (challengeInsight) insights.push(challengeInsight);
 
   insights.push(
     topCategory

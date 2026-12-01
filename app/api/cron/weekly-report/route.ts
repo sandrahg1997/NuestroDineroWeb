@@ -1,4 +1,3 @@
-import { challengeProgress, type Challenge } from "@/lib/challenges";
 import { computePeriodSummary } from "@/lib/period-summary";
 import { getNotificationPrefs, pushConfigured, sendPushToUsers, todayInSpain } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,10 +12,6 @@ type WeekTx = {
   date: string;
   type: "expense" | "income";
   amount: number | string;
-  concept: string;
-  merchant: string;
-  category_id: string | null;
-  recurring_id: string | null;
   category: { name?: string } | null;
 };
 
@@ -65,7 +60,7 @@ export async function GET(request: Request) {
   let sent = 0;
   for (const [householdId, members] of usersByHousehold) {
     try {
-      const [{ data: household }, { data: tx }, { data: challenges }] = await Promise.all([
+      const [{ data: household }, { data: tx }] = await Promise.all([
         admin
           .from("households")
           .select("name,active_period:periods!households_active_period_id_fkey(id,start_date,end_date)")
@@ -73,16 +68,10 @@ export async function GET(request: Request) {
           .maybeSingle(),
         admin
           .from("transactions")
-          .select("date,type,amount,concept,merchant,category_id,recurring_id,category:categories(name)")
+          .select("date,type,amount,category:categories(name)")
           .eq("household_id", householdId)
           .gte("date", prevStart)
           .lte("date", weekEnd),
-        admin
-          .from("challenges")
-          .select("*")
-          .eq("household_id", householdId)
-          .lte("start_date", today)
-          .gte("end_date", today),
       ]);
 
       const rows = (tx ?? []) as unknown as WeekTx[];
@@ -105,20 +94,6 @@ export async function GET(request: Request) {
         if (summary.budgetTotal > 0) budget = { spent: summary.budgetSpent, amount: summary.budgetTotal };
       }
 
-      // Para la racha basta con los movimientos desde el inicio de cada reto.
-      const challengeRows = await Promise.all(
-        ((challenges ?? []) as Challenge[]).map(async (c) => {
-          const { data: ctx } = await admin
-            .from("transactions")
-            .select("date,type,amount,concept,merchant,category_id,recurring_id")
-            .eq("household_id", householdId)
-            .eq("type", "expense")
-            .gte("date", c.start_date)
-            .lte("date", today);
-          return { title: c.title, icon: c.icon, progress: challengeProgress(c, (ctx ?? []) as WeekTx[], today) };
-        })
-      );
-
       sent += await sendPushToUsers(admin, members, (id) => {
         const report = buildWeeklyReport({
           householdName: (household?.name as string) ?? "Nuestro hogar",
@@ -126,7 +101,6 @@ export async function GET(request: Request) {
           previousWeekExpense,
           topCategory: top ? { name: top[0], value: top[1] } : undefined,
           budget,
-          challenges: challengeRows,
           hideAmounts: prefs.get(id)?.hideAmounts ?? false,
         });
         return report ? { ...report, url: "/dashboard", tag: `weekly-${today}` } : null;

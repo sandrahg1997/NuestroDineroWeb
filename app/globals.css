@@ -261,36 +261,13 @@ a.cmp-item:hover{background:rgba(124,77,204,.08)}
 .forecast-breakdown dt{color:var(--muted)}
 .forecast-breakdown dt small{font-size:12px}
 .forecast-breakdown dd{margin:0;font-weight:700;white-space:nowrap}
-/* Reunión del mes */
-.review-compare{margin:-8px 0 18px;font-size:13px}
-.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
-.review-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:11px}
-.review-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
-.review-list li>span:last-child{font-weight:700;white-space:nowrap}
-.review-list a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.review-list.proposals li{justify-content:flex-start;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px}
-.review-list.proposals li>span:last-child{font-weight:400;white-space:normal}
-.proposal-icon{font-size:20px;line-height:1.2}
-.proposal-text{flex:1;line-height:1.5}
-.review-agreements{white-space:pre-wrap;line-height:1.6;margin:12px 0 0}
-/* Retos */
-.challenge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.challenge-card{display:flex;flex-direction:column}
-.challenge-head{display:flex;align-items:flex-start;gap:12px}
-.challenge-card h3,.challenge-template h3{margin:0 0 3px;font-size:16px}
-.challenge-icon{font-size:30px;line-height:1}
-.challenge-template{display:flex;flex-direction:column;gap:8px}
-.challenge-template .subtitle{flex:1;margin:0 0 6px;font-size:14px}
-.challenge-template .btn{align-self:flex-start}
-.challenge-remove{align-self:flex-start;margin-top:10px;padding-left:0}
-.challenge-history-icon{background:var(--line);font-size:20px}
 /* Notificaciones (Ajustes) */
 .notify-options{display:grid;gap:12px;margin:16px 0 8px}
 .notify-option{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
 .notify-option input{margin-top:3px;width:17px;height:17px;accent-color:var(--primary);flex:none}
 .notify-option span{display:grid;gap:2px}
 .notify-option small{color:var(--muted);font-size:12px}
-@media(max-width:900px){.forecast-card,.review-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.forecast-card{grid-template-columns:1fr}}
 
 /* Tarjeta de saldo (Inicio y detalle de periodo), a juego con el icono */
 .dashboard-hero{--hero-gold:#e9c98d;background:linear-gradient(135deg,#43175a 0%,#2a1038 55%,#1f0b2c 100%);border:1px solid rgba(233,201,141,.14);border-radius:24px;box-shadow:0 20px 50px rgba(42,16,56,.26);min-height:0;padding:30px 34px}
@@ -403,7 +380,11 @@ html,body{overscroll-behavior-y:contain}.pull-indicator{position:fixed;top:calc(
 .pending-warning{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e5;color:#8a5a00;font-size:13px;line-height:1.4}
 .pending-warning svg{flex:none;margin-top:1px}
 .nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:var(--primary);color:#fff;font-size:11px;font-weight:700}
-.mobile-nav-dot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:var(--expense)}
+.mobile-nav{gap:2px;padding-left:6px;padding-right:6px}
+.mobile-nav a{position:relative;min-width:0;padding-left:0;padding-right:0}
+.mobile-nav .nav-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;font-size:10px}
+@media(max-width:360px){.mobile-nav a{font-size:10px}}
+@media(max-width:340px){.mobile-nav a{font-size:9px}}
 .mobile-nav .mobile-more{position:relative}
 :root[data-theme="dark"] .pending-warning{background:#3a2d12;color:#f0c46a}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pending-warning{background:#3a2d12;color:#f0c46a}}
@@ -445,8 +426,6 @@ html,body{overscroll-behavior-y:contain}.pull-indicator{position:fixed;top:calc(
 .goal-banner{display:flex;align-items:center;gap:14px;margin:0 0 18px;color:var(--text)}
 .goal-banner-main{flex:1;min-width:0;display:grid;gap:6px}
 .goal-banner-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.goals-review li{align-items:center;gap:12px}
-.goals-review-main{flex:1;min-width:0;display:grid;gap:6px}
 .saved-filters{margin-bottom:12px}
 .saved-chip{display:inline-flex;align-items:center;gap:2px;padding:0;cursor:default}
 .saved-chip button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}

@@ -728,6 +728,7 @@ export type Database = {
         Returns: string;
       };
       create_personal_household: { Args: { p_name?: string }; Returns: string };
+      delete_category: { Args: { p_category_id: string; p_move_to?: string | null }; Returns: number };
       delete_household: { Args: { p_household_id: string }; Returns: undefined };
       get_my_households: {
         Args: Record<PropertyKey, never>;

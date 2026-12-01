@@ -72,6 +72,7 @@ export default function TransactionList({
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const { column: sortColumn, direction: sortDirection } = parseSort(sort);
   const isDateSort = sortColumn === "date";
+  const difference = Math.round((income - expense) * 100) / 100;
 
   useEffect(() => {
     if (!menuFor) return;
@@ -215,6 +216,9 @@ export default function TransactionList({
                   +<Money value={income} />
                 </span>
               )}
+              <span className={difference < 0 ? "expense" : "income"} style={{ marginLeft: 12 }}>
+                Diferencia <Money value={difference} />
+              </span>
             </td>
           </tr>
         </tfoot>
