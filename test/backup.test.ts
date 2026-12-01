@@ -249,3 +249,71 @@ describe("planRestore", () => {
     expect(plan.transactions.map((t) => t.concept)).toEqual(["Nómina"]);
   });
 });
+
+describe("cuenta remunerada en la copia", () => {
+  const withInterest = () =>
+    raw({
+      investment: {
+        household_id: "h",
+        is_investment: true,
+        payment_day: 2,
+        rate_type: "tae",
+        rate: 2.25,
+        retention: 19,
+        category_id: "c2",
+        updated_at: "",
+      },
+      interestPayments: [
+        {
+          id: "i1",
+          household_id: "h",
+          month: "2026-11-01",
+          status: "accepted",
+          period_start: "2026-10-02",
+          period_end: "2026-11-01",
+          estimated_amount: 2000,
+          transaction_id: "t4",
+          created_by: null,
+          created_at: "",
+        },
+        {
+          id: "i2",
+          household_id: "h",
+          month: "2026-10-01",
+          status: "accepted",
+          period_start: "2026-09-02",
+          period_end: "2026-10-01",
+          estimated_amount: 3,
+          transaction_id: null, // ingreso borrado: pendiente otra vez
+          created_by: null,
+          created_at: "",
+        },
+      ],
+    });
+
+  it("guarda la configuración por nombre de categoría y el ingreso de cada pago", () => {
+    const backup = buildBackup(withInterest(), NOW);
+    expect(backup.investment).toMatchObject({ rate: 2.25, category: { type: "income", name: "Nómina" } });
+    expect(backup.interest_payments).toEqual([
+      expect.objectContaining({
+        month: "2026-11-01",
+        transaction: { date: "2026-11-01", amount: 2000, concept: "Nómina" },
+      }),
+    ]);
+    expect(parseBackup(JSON.stringify(backup)).ok).toBe(true);
+  });
+
+  it("solo la restaura si el espacio no la tiene", () => {
+    const backup = buildBackup(withInterest(), NOW);
+    const empty = planRestore(backup, buildBackup(raw(), NOW));
+    expect(empty.investment?.payment_day).toBe(2);
+    expect(empty.interestPayments).toHaveLength(1);
+    expect(isEmptyPlan(planRestore(backup, backup))).toBe(true);
+  });
+
+  it("lee copias anteriores, sin estos campos", () => {
+    const { investment: _i, interest_payments: _p, ...old } = buildBackup(raw(), NOW);
+    const parsed = parseBackup(JSON.stringify(old));
+    expect(parsed.ok && parsed.backup).toMatchObject({ investment: null, interest_payments: [] });
+  });
+});

@@ -9,7 +9,7 @@ import { fetchAll } from "@/lib/fetch-all";
 // AÑADE: nunca borra ni modifica nada de lo que ya hay.
 //
 // Incluye: categorías, periodos, presupuestos, movimientos, recurrentes, reglas de
-// comercio y objetivos de ahorro con sus aportaciones. No incluye:
+// comercio, objetivos de ahorro con sus aportaciones y cuenta remunerada. No incluye:
 // pendientes de Apple Pay, preferencias, ni el texto OCR de los tickets.
 
 type Client = SupabaseClient<Database>;
@@ -93,6 +93,31 @@ export const backupSchema = z.object({
     )
     .max(1000)
     .default([]),
+  investment: z
+    .object({
+      is_investment: z.boolean(),
+      payment_day: z.number().int().min(1).max(31),
+      rate_type: z.enum(["tin", "tae"]),
+      rate: z.number().min(0).max(100),
+      retention: z.number().min(0).max(100),
+      category: catRef,
+    })
+    .nullable()
+    .default(null),
+  interest_payments: z
+    .array(
+      z.object({
+        month: day,
+        status: z.enum(["accepted", "discarded"]),
+        period_start: day,
+        period_end: day,
+        estimated_amount: z.number().min(0).max(1e9),
+        // El ingreso se vuelve a enlazar por sus datos: los identificadores cambian.
+        transaction: z.object({ date: day, amount: money, concept: text(200) }).nullable(),
+      })
+    )
+    .max(5000)
+    .default([]),
 });
 
 export type Backup = z.infer<typeof backupSchema>;
@@ -103,6 +128,8 @@ export type BackupTransaction = Backup["transactions"][number];
 export type BackupRecurring = Backup["recurring"][number];
 export type BackupRule = Backup["rules"][number];
 export type BackupGoal = Backup["goals"][number];
+export type BackupInvestment = NonNullable<Backup["investment"]>;
+export type BackupInterestPayment = Backup["interest_payments"][number];
 
 export type RawData = {
   householdName: string;
@@ -114,6 +141,8 @@ export type RawData = {
   rules: Tables["merchant_category_rules"]["Row"][];
   goals: Tables["savings_goals"]["Row"][];
   contributions: Tables["savings_contributions"]["Row"][];
+  investment?: Tables["investment_settings"]["Row"] | null;
+  interestPayments?: Tables["interest_payments"]["Row"][];
 };
 
 // ---------- Exportar ----------
@@ -127,6 +156,7 @@ export function buildBackup(raw: RawData, now = new Date()): Backup {
   const periods = new Map(raw.periods.map((p) => [p.id, p]));
   const contributions = new Map<string, RawData["contributions"]>();
   for (const c of raw.contributions) contributions.set(c.goal_id, [...(contributions.get(c.goal_id) ?? []), c]);
+  const byTransaction = new Map(raw.transactions.map((t) => [t.id, t]));
 
   return {
     app: "ourmoney",
@@ -185,6 +215,31 @@ export function buildBackup(raw: RawData, now = new Date()): Backup {
         note: c.note ?? "",
       })),
     })),
+    investment: raw.investment
+      ? {
+          is_investment: raw.investment.is_investment,
+          payment_day: raw.investment.payment_day,
+          rate_type: raw.investment.rate_type,
+          rate: Number(raw.investment.rate),
+          retention: Number(raw.investment.retention),
+          category: ref(raw.investment.category_id),
+        }
+      : null,
+    interest_payments: (raw.interestPayments ?? []).flatMap((p) => {
+      const t = p.transaction_id ? byTransaction.get(p.transaction_id) : undefined;
+      // Un aceptado cuyo ingreso se borró vuelve a estar pendiente: no se guarda.
+      if (p.status === "accepted" && !t) return [];
+      return [
+        {
+          month: d10(p.month),
+          status: p.status,
+          period_start: d10(p.period_start),
+          period_end: d10(p.period_end),
+          estimated_amount: Number(p.estimated_amount),
+          transaction: t ? { date: d10(t.date), amount: Number(t.amount), concept: t.concept } : null,
+        },
+      ];
+    }),
   };
 }
 
@@ -220,6 +275,13 @@ export async function loadHouseholdRaw(s: Client, householdId: string): Promise<
       ),
     ]);
   if (household.error) throw new Error(`Espacio: ${household.error.message}`);
+  // Igual que los objetivos: sin la migración de cuenta remunerada, vienen vacías.
+  const [investment, interest] = await Promise.all([
+    s.from("investment_settings").select("*").eq("household_id", householdId).maybeSingle(),
+    fetchAll((from, to) =>
+      s.from("interest_payments").select("*").eq("household_id", householdId).order("id").range(from, to)
+    ),
+  ]);
   return {
     householdName: household.data?.name ?? "",
     categories: must("Categorías", categories),
@@ -230,6 +292,8 @@ export async function loadHouseholdRaw(s: Client, householdId: string): Promise<
     rules: must("Reglas de comercio", rules),
     goals: goals.error ? [] : (goals.data ?? []),
     contributions: contributions.error ? [] : (contributions.data ?? []),
+    investment: investment.error ? null : investment.data,
+    interestPayments: interest.error ? [] : (interest.data ?? []),
   };
 }
 
@@ -276,6 +340,9 @@ export type RestorePlan = {
   recurring: BackupRecurring[];
   rules: BackupRule[];
   goals: BackupGoal[];
+  /** Solo si el espacio todavía no tiene configuración. */
+  investment: BackupInvestment | null;
+  interestPayments: BackupInterestPayment[];
   /** Cuántos elementos de la copia ya estaban y se omiten. */
   skipped: Record<"categories" | "periods" | "budgets" | "transactions" | "recurring" | "rules" | "goals", number>;
 };
@@ -323,7 +390,11 @@ export function planRestore(backup: Backup, existing: Backup): RestorePlan {
     return true;
   });
 
-  return { categories, periods, budgets, transactions, recurring, rules, goals, skipped };
+  const investment = existing.investment ? null : backup.investment;
+  const months = new Set(existing.interest_payments.map((p) => p.month));
+  const interestPayments = backup.interest_payments.filter((p) => !months.has(p.month));
+
+  return { categories, periods, budgets, transactions, recurring, rules, goals, investment, interestPayments, skipped };
 }
 
 export function isEmptyPlan(p: RestorePlan) {
@@ -334,7 +405,9 @@ export function isEmptyPlan(p: RestorePlan) {
     !p.transactions.length &&
     !p.recurring.length &&
     !p.rules.length &&
-    !p.goals.length
+    !p.goals.length &&
+    !p.investment &&
+    !p.interestPayments.length
   );
 }
 
@@ -350,6 +423,8 @@ export function describePlan(p: RestorePlan) {
     p.recurring.length && plural(p.recurring.length, "recurrente", "recurrentes"),
     p.rules.length && plural(p.rules.length, "regla de comercio", "reglas de comercio"),
     p.goals.length && plural(p.goals.length, "objetivo de ahorro", "objetivos de ahorro"),
+    p.investment && "la configuración de cuenta remunerada",
+    p.interestPayments.length && plural(p.interestPayments.length, "pago de intereses", "pagos de intereses"),
   ].filter(Boolean);
   return parts.join(", ");
 }
@@ -535,6 +610,46 @@ export async function restoreBackup(
         }))
       );
       if (cError) fail("Aportaciones", cError);
+    }
+  }
+
+  if (plan.investment) {
+    onProgress("Cuenta remunerada…");
+    const { category: ref, ...settings } = plan.investment;
+    const { error } = await s
+      .from("investment_settings")
+      .upsert(
+        { household_id: householdId, ...settings, category_id: category(ref) },
+        { onConflict: "household_id", ignoreDuplicates: true }
+      );
+    if (error) fail("Cuenta remunerada", error);
+  }
+
+  if (plan.interestPayments.length) {
+    onProgress("Pagos de intereses…");
+    const incomes = await fetchAll((from, to) =>
+      s
+        .from("transactions")
+        .select("id,date,amount,concept")
+        .eq("household_id", householdId)
+        .eq("type", "income")
+        .order("id")
+        .range(from, to)
+    );
+    if (incomes.error) fail("Pagos de intereses", incomes.error);
+    const incomeKey = (t: { date: string; amount: number | string; concept: string }) =>
+      `${d10(t.date)}|${Number(t.amount).toFixed(2)}|${norm(t.concept)}`;
+    const incomeId = new Map((incomes.data ?? []).map((t) => [incomeKey(t), t.id]));
+    const rows = plan.interestPayments.flatMap(({ transaction, ...p }) => {
+      const transaction_id = transaction ? (incomeId.get(incomeKey(transaction)) ?? null) : null;
+      if (p.status === "accepted" && !transaction_id) return [];
+      return [{ household_id: householdId, ...p, transaction_id, created_by: userId }];
+    });
+    for (const part of chunks(rows)) {
+      const { error } = await s
+        .from("interest_payments")
+        .upsert(part, { onConflict: "household_id,month", ignoreDuplicates: true });
+      if (error) fail("Pagos de intereses", error);
     }
   }
 }

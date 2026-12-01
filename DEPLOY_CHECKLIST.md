@@ -7,7 +7,8 @@
    `2026-10-27-recurring-reminders.sql` y `2026-10-30-realtime.sql`, que activa
    el tiempo real entre los miembros de un espacio, y
    `2026-12-01-category-edit-move.sql`, para mover movimientos al borrar una
-   categoría).
+   categoría, y después `2026-12-01-investment-account.sql`, la cuenta
+   remunerada).
 3. Copiar `.env.example` a `.env.local` y rellenar URL, clave publicable,
    `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (cadena larga aleatoria) y las
    claves VAPID de notificaciones (`npx web-push generate-vapid-keys`).

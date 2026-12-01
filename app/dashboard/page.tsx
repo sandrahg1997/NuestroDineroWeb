@@ -78,6 +78,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       .eq("household_id", householdId),
     supabase.from("savings_contributions").select("goal_id,amount").eq("household_id", householdId),
   ]);
+  // Cuenta remunerada: el alta rápida es de ingreso (sin la migración, viene vacío).
+  const investmentPromise = supabase
+    .from("investment_settings")
+    .select("is_investment")
+    .eq("household_id", householdId)
+    .maybeSingle();
   const [{ count: pendingCount }, summary, { data: previousTx }, { data: activeRecurring }] = await Promise.all([
     pendingCountPromise,
     computePeriodSummary(supabase, householdId, selectedStart, selectedEnd, periodId),
@@ -95,6 +101,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ]);
 
   const [{ data: goalRows }, { data: goalContributions }] = await goalsPromise;
+  const { data: investment } = await investmentPromise;
+  const quickType = investment?.is_investment ? "income" : "expense";
   const featuredGoal = pickFeaturedGoal(
     (goalRows ?? []) as Pick<Goal, "id" | "title" | "icon" | "target_amount" | "target_date" | "created_at">[],
     (goalContributions ?? []) as Pick<Contribution, "goal_id" | "amount">[],
@@ -304,8 +312,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </section>
 
       <div className="hero-add-row">
-        <Link href="/transactions?new=expense" className="btn btn-primary hero-add">
-          <Plus size={14} /> Añadir gasto
+        <Link href={`/transactions?new=${quickType}`} className="btn btn-primary hero-add">
+          <Plus size={14} /> {quickType === "income" ? "Añadir ingreso" : "Añadir gasto"}
         </Link>
       </div>
 
@@ -539,7 +547,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </span>
             <strong>Tu panel está en blanco</strong>
             <p>Añade el primer gasto o ingreso y empezaremos a mostrarte gráficos y patrones.</p>
-            <Link href="/transactions?new=expense" className="btn btn-primary">
+            <Link href="/transactions?new=default" className="btn btn-primary">
               <Plus size={16} /> Añadir movimiento
             </Link>
           </div>

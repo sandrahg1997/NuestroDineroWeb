@@ -41,6 +41,7 @@ export default function TransactionManager({
   initialCategories,
   rules = [],
   periods = NO_PERIODS,
+  investment = false,
 }: {
   householdId: string;
   userId: string;
@@ -48,7 +49,10 @@ export default function TransactionManager({
   initialCategories: Category[];
   rules?: MerchantRule[];
   periods?: PeriodOption[];
+  /** Cuenta remunerada: el alta sale con «Ingreso» marcado. */
+  investment?: boolean;
 }) {
+  const defaultType: TransactionType = investment ? "income" : "expense";
   const [rows, setRows] = useState(initial);
   const [categories] = useState(initialCategories);
   const [form, setForm] = useState<Form | null>(null);
@@ -79,7 +83,9 @@ export default function TransactionManager({
   useEffect(() => {
     const n = params.get("new");
     if (n === "expense" || n === "income") setForm(blankForm(n));
-  }, [params]);
+    // Sin tipo concreto: el habitual de este espacio.
+    else if (n === "default") setForm(blankForm(defaultType));
+  }, [params, defaultType]);
 
   // Los filtros de un enlace se aplican solo al llegar: los refrescos de datos
   // no deben devolver los que el usuario ya ha quitado.
@@ -383,7 +389,7 @@ export default function TransactionManager({
     });
   }
 
-  const addNew = (type: TransactionType = "expense") => openForm(blankForm(type));
+  const addNew = () => openForm(blankForm(defaultType));
 
   return (
     <>

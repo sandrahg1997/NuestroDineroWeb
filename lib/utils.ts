@@ -141,3 +141,6 @@ export function conceptOrDefault(concept: string, type: "expense" | "income", ..
   const first = [concept, ...fallbacks].map((v) => v?.trim()).find(Boolean);
   return first ?? (type === "income" ? "Ingreso" : "Gasto");
 }
+
+// Evento del navegador: se ha cambiado «¿Es cuenta remunerada?» en este espacio.
+export const INVESTMENT_CHANGED = "ourmoney:investment-changed";

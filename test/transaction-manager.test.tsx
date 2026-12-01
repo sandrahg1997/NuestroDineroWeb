@@ -47,10 +47,16 @@ const row = (id: string, concept: string): Transaction => ({
   category: null,
 });
 
-function setup(initial = [row("t1", "Mercadona"), row("t2", "Cine")]) {
+function setup(initial = [row("t1", "Mercadona"), row("t2", "Cine")], investment = false) {
   return render(
     <ToastProvider>
-      <TransactionManager householdId="h1" userId="u1" initial={initial} initialCategories={[]} />
+      <TransactionManager
+        householdId="h1"
+        userId="u1"
+        initial={initial}
+        initialCategories={[]}
+        investment={investment}
+      />
     </ToastProvider>
   );
 }
@@ -139,6 +145,18 @@ describe("TransactionManager", () => {
     expect(text).toContain("Gastado 30,00 €");
     expect(text).toContain("Ingresado 100,00 €");
     expect(text).toContain("Diferencia 70,00 €");
+  });
+
+  it("en una cuenta remunerada el alta sale con Ingreso marcado", () => {
+    for (const [investment, marked] of [
+      [false, "Gasto"],
+      [true, "Ingreso"],
+    ] as const) {
+      const { unmount } = setup([], investment);
+      fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
+      expect(screen.getByRole("button", { name: marked, pressed: true })).toBeTruthy();
+      unmount();
+    }
   });
 
   it("si el servidor rechaza el alta, la fila se quita y el formulario vuelve con lo escrito", async () => {

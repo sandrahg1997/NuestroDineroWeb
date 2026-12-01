@@ -2,7 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
-import type { TransactionType } from "@/lib/types";
+import type { Category, TransactionType } from "@/lib/types";
 import type { Database } from "@/lib/database.types";
 import { Copy, Download, LoaderCircle, Plus, TriangleAlert, Upload, User, Users } from "lucide-react";
 import { useToast } from "./Toast";
@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import NotificationSettings from "./NotificationSettings";
 import IngestSettings from "./IngestSettings";
 import BackupSettings from "./BackupSettings";
+import InvestmentSettingsCard from "./InvestmentSettingsCard";
+import type { InvestmentSettings } from "@/lib/interest";
 export default function SettingsManager({
   householdId,
   householdName,
@@ -20,6 +22,9 @@ export default function SettingsManager({
   notifyPartnerActivity = true,
   notifyWeeklyReport = true,
   notifyRecurringReminder = true,
+  investment = null,
+  investmentUnavailable = false,
+  incomeCategories = [],
 }: {
   householdId: string;
   householdName: string;
@@ -30,6 +35,9 @@ export default function SettingsManager({
   notifyPartnerActivity?: boolean;
   notifyWeeklyReport?: boolean;
   notifyRecurringReminder?: boolean;
+  investment?: InvestmentSettings | null;
+  investmentUnavailable?: boolean;
+  incomeCategories?: Category[];
 }) {
   const [joinCode, setJoinCode] = useState("");
   const [savingCreate, setSavingCreate] = useState(false);
@@ -343,6 +351,14 @@ export default function SettingsManager({
           )}
         </div>
       </form>
+      <InvestmentSettingsCard
+        // Al cambiar de espacio, el formulario parte de su configuración.
+        key={householdId}
+        householdId={householdId}
+        initial={investment}
+        categories={incomeCategories}
+        unavailable={investmentUnavailable}
+      />
       <NotificationSettings
         partnerActivity={notifyPartnerActivity}
         weeklyReport={notifyWeeklyReport}

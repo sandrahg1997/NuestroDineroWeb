@@ -261,6 +261,28 @@ a.cmp-item:hover{background:rgba(124,77,204,.08)}
 .forecast-breakdown dt{color:var(--muted)}
 .forecast-breakdown dt small{font-size:12px}
 .forecast-breakdown dd{margin:0;font-weight:700;white-space:nowrap}
+/* Cuenta remunerada */
+.interest-draft{margin-bottom:18px;border-color:var(--primary)}
+@media(max-width:560px){.interest-summary{grid-template-columns:1fr 1fr;row-gap:12px}.interest-summary>div:nth-child(2){order:-1;grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:10px}.interest-summary>div+div{border-left:0;padding-left:0}}
+.interest-draft h2{margin:10px 0 4px}
+.interest-draft .subtitle{margin-bottom:14px}
+.interest-queue{margin:-6px 0 18px}
+.interest-queue ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.interest-queue li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.interest-cycle{margin-bottom:14px;padding:14px 16px}
+.interest-cycle-head{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.interest-cycle-head>span{display:grid;gap:2px}
+.interest-cycle-head small{color:var(--muted);font-size:12px}
+.interest-cycle-total{margin-left:auto;text-align:right}
+.interest-cycle-head[aria-expanded="true"] svg{transform:rotate(180deg)}
+.interest-warning{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--expense)}
+.interest-warning svg{flex:none;margin-top:2px}
+.interest-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.interest-table th,.interest-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.interest-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em;white-space:normal;vertical-align:bottom}
+.interest-table th:first-child,.interest-table td:first-child{text-align:left}
+.interest-table tr.is-today td{background:var(--tint);font-weight:700}
+@media(max-width:560px){.interest-cycle{padding:12px 10px}.interest-table{font-size:11px}.interest-table th{font-size:9px}.interest-table th,.interest-table td{padding:7px 3px}}
 /* Notificaciones (Ajustes) */
 .notify-options{display:grid;gap:12px;margin:16px 0 8px}
 .notify-option{display:flex;gap:11px;align-items:flex-start;cursor:pointer}

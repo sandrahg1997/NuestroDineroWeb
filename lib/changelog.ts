@@ -8,6 +8,13 @@ export type ChangelogEntry = {
 // `version` debe ser único y ordenable (usamos fecha YYYY-MM-DD); `date` es el texto que se muestra.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2026-12-01.2",
+    date: "1 de diciembre de 2026",
+    items: [
+      "Nuevo: cuenta remunerada. Actívala en Ajustes («¿Es cuenta remunerada?») con tu día de pago, TIN o TAE y retención. En «Remuneración» verás el interés estimado de cada día y, en cada fecha de pago, un borrador que solo pasa a Movimientos cuando lo aceptas.",
+    ],
+  },
+  {
     version: "2026-12-01",
     date: "1 de diciembre de 2026",
     items: [

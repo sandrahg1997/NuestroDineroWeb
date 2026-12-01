@@ -91,8 +91,8 @@ export default function BackupSettings({ householdId, userId }: { householdId: s
       </h2>
       <p className="subtitle">
         Descarga todo este espacio en un fichero: movimientos, categorías, periodos, presupuestos, recurrentes, reglas
-        de comercio y objetivos de ahorro. Guárdalo donde quieras (iCloud, el ordenador…). Restaurarlo solo añade lo que
-        falte y nunca borra nada.
+        de comercio, objetivos de ahorro y cuenta remunerada. Guárdalo donde quieras (iCloud, el ordenador…).
+        Restaurarlo solo añade lo que falte y nunca borra nada.
       </p>
       <div className="toolbar" style={{ marginTop: 14, justifyContent: "flex-start" }}>
         <button type="button" className="btn btn-soft" onClick={download} disabled={busy !== null}>

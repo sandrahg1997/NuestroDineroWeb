@@ -660,6 +660,78 @@ export type Database = {
           },
         ];
       };
+      investment_settings: {
+        Row: {
+          household_id: string;
+          is_investment: boolean;
+          payment_day: number;
+          rate_type: "tin" | "tae";
+          rate: number;
+          retention: number;
+          category_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          household_id: string;
+          is_investment?: boolean;
+          payment_day?: number;
+          rate_type?: "tin" | "tae";
+          rate?: number;
+          retention?: number;
+          category_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          household_id?: string;
+          is_investment?: boolean;
+          payment_day?: number;
+          rate_type?: "tin" | "tae";
+          rate?: number;
+          retention?: number;
+          category_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      interest_payments: {
+        Row: {
+          id: string;
+          household_id: string;
+          month: string;
+          status: "accepted" | "discarded";
+          period_start: string;
+          period_end: string;
+          estimated_amount: number;
+          transaction_id: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          month: string;
+          status: "accepted" | "discarded";
+          period_start: string;
+          period_end: string;
+          estimated_amount?: number;
+          transaction_id?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          household_id?: string;
+          month?: string;
+          status?: "accepted" | "discarded";
+          period_start?: string;
+          period_end?: string;
+          estimated_amount?: number;
+          transaction_id?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       pending_transactions: {
         Row: {
           id: string;
@@ -716,6 +788,20 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      accept_interest_payment: {
+        Args: {
+          p_household_id: string;
+          p_month: string;
+          p_period_start: string;
+          p_period_end: string;
+          p_estimated: number;
+          p_amount: number;
+          p_date: string;
+          p_category_id: string | null;
+          p_concept: string;
+        };
+        Returns: string;
+      };
       confirm_pending_transaction: {
         Args: {
           p_id: string;

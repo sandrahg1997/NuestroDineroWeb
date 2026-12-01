@@ -23,15 +23,18 @@ import {
   LoaderCircle,
   CreditCard,
   Target,
+  Percent,
 } from "lucide-react";
 import WhatsNewModal from "./WhatsNewModal";
 import { useToast } from "./Toast";
 import ThemeToggle from "./ThemeToggle";
 import { useHouseholdRealtime } from "@/lib/useHouseholdRealtime";
+import { INVESTMENT_CHANGED } from "@/lib/utils";
 
 const items = [
   ["/dashboard", LayoutDashboard, "Inicio"],
   ["/transactions", ReceiptText, "Movimientos"],
+  ["/remuneracion", Percent, "Remuneración"],
   ["/categories", Tags, "Categorías"],
   ["/scan", ScanLine, "Escanear"],
   ["/pending", CreditCard, "Pendientes"],
@@ -94,8 +97,26 @@ export default function AppShell({
   useEffect(() => {
     loadPending().catch(() => {});
   }, [loadPending, pathname]);
+  // «Remuneración» solo sale en los espacios marcados como cuenta remunerada.
+  const [investment, setInvestment] = useState(false);
+  const loadInvestment = useCallback(async () => {
+    if (!activeHouseholdId) return;
+    const { data } = await createClient()
+      .from("investment_settings")
+      .select("is_investment")
+      .eq("household_id", activeHouseholdId)
+      .maybeSingle();
+    setInvestment(Boolean(data?.is_investment));
+  }, [activeHouseholdId]);
+  useEffect(() => {
+    const load = () => loadInvestment().catch(() => {});
+    load();
+    window.addEventListener(INVESTMENT_CHANGED, load);
+    return () => window.removeEventListener(INVESTMENT_CHANGED, load);
+  }, [loadInvestment, pathname]);
   useHouseholdRealtime(activeHouseholdId, () => {
     loadPending().catch(() => {});
+    loadInvestment().catch(() => {});
     startLiveRefresh(() => router.refresh());
   });
 
@@ -145,7 +166,8 @@ export default function AppShell({
   }, [router]);
 
   const primary = MOBILE_PRIMARY.flatMap((path) => items.filter(([href]) => href === path));
-  const secondary = items.filter(([href]) => !MOBILE_PRIMARY.includes(href));
+  const visibleItems = items.filter(([href]) => href !== "/remuneracion" || investment);
+  const secondary = visibleItems.filter(([href]) => !MOBILE_PRIMARY.includes(href));
   const moreActive = secondary.some(([href]) => pathname.startsWith(href));
 
   const toggleMore = () => setMore((current) => !current);
@@ -218,7 +240,7 @@ export default function AppShell({
         </div>
 
         <nav className="nav">
-          {items.map(([href, Icon, label]) => (
+          {visibleItems.map(([href, Icon, label]) => (
             <Link className={pathname.startsWith(href) ? "active" : ""} href={href} key={href}>
               <Icon size={19} />
               {label}
@@ -310,9 +332,15 @@ export default function AppShell({
 
       {!pathname.startsWith("/transactions") && (
         <Link
-          href={pathname.startsWith("/recurring") ? "/recurring?new=1" : "/transactions?new=expense"}
+          href={
+            pathname.startsWith("/recurring")
+              ? "/recurring?new=1"
+              : `/transactions?new=${investment ? "income" : "expense"}`
+          }
           className="fab"
-          aria-label={pathname.startsWith("/recurring") ? "Nuevo recurrente" : "Añadir gasto"}
+          aria-label={
+            pathname.startsWith("/recurring") ? "Nuevo recurrente" : investment ? "Añadir ingreso" : "Añadir gasto"
+          }
         >
           <Plus />
         </Link>
