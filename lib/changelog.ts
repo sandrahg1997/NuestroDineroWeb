@@ -8,6 +8,13 @@ export type ChangelogEntry = {
 // `version` debe ser único y ordenable (usamos fecha YYYY-MM-DD); `date` es el texto que se muestra.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2026-12-01.4",
+    date: "1 de diciembre de 2026",
+    items: [
+      "Nuevo: en las cuentas remuneradas, la previsión de cierre de Inicio estima el dinero que habrá y los intereses que generará, suponiendo que cada mes entra lo mismo que este.",
+    ],
+  },
+  {
     version: "2026-12-01.3",
     date: "1 de diciembre de 2026",
     items: [

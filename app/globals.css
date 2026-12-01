@@ -255,6 +255,8 @@ a.cmp-item:hover{background:rgba(124,77,204,.08)}
 /* Previsión de cierre (Inicio) */
 .forecast-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;margin-bottom:18px}
 .forecast-value{margin:6px 0 4px;font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:-.04em}
+.forecast-note{margin-top:8px;font-size:13px}
+.forecast-note a{text-decoration:underline}
 .forecast-breakdown{margin:0;display:grid;gap:9px}
 .forecast-breakdown>div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .forecast-breakdown>div:last-child{border-bottom:0;padding-bottom:0}

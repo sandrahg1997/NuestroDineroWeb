@@ -18,7 +18,7 @@ Aplicación web responsive para gastos e ingresos compartidos. Está hecha con *
 - Exportación e importación de movimientos en Excel (.xlsx).
 - PWA instalable en iPhone/Android con accesos rápidos a “Añadir gasto” y “Escanear ticket”.
 - Notificaciones push: actividad de la pareja e informe semanal (lunes a las 20:00).
-- Previsión de cierre del periodo en Inicio (recurrentes pendientes + ritmo de gasto).
+- Previsión de cierre del periodo en Inicio (recurrentes pendientes + ritmo de gasto). En cuentas remuneradas estima saldo e intereses al cierre y a 12 meses, con los ingresos mensuales del mes actual.
 - Cuenta remunerada por espacio: interés diario estimado y borrador del pago en cada fecha de abono.
 - Objetivos de ahorro compartidos con progreso y cuota mensual (también en Inicio).
 - Filtros guardados en Movimientos (por dispositivo), con filtro de importe y fechas rápidas.
