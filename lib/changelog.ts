@@ -15,7 +15,7 @@ export const changelog: ChangelogEntry[] = [
       "Mejorado: el concepto ya no es obligatorio en movimientos ni en recurrentes. Si lo dejas vacío se usa el comercio, la categoría o «Gasto»/«Ingreso».",
       "Nuevo: edita el nombre y el icono de tus categorías.",
       "Nuevo: al eliminar una categoría puedes pasar sus movimientos a otra.",
-      "Nuevo: en Movimientos, junto a lo gastado y lo ingresado, ves la diferencia.",
+      "Nuevo: en Movimientos ves siempre arriba lo gastado, lo ingresado y la diferencia, también en el móvil.",
       "Mejorado: en el móvil, la barra de abajo muestra Pendientes y Recurrentes. Categorías y Escanear están en «Más».",
       "Quitado: las secciones Reunión y Retos, con sus avisos en Inicio y en el informe semanal. El informe del periodo sigue en Periodos.",
     ],

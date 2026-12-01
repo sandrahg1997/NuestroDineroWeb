@@ -451,34 +451,26 @@ export default function TransactionManager({
         periods={periods}
       />
 
-      {isFiltering && (
+      {(isFiltering || rows.length > 0) && (
         <div className="filter-summary" role="status">
           <span>
             {filtered.length} movimiento{filtered.length === 1 ? "" : "s"}
           </span>
-          {filteredExpense > 0 && (
-            <span className="expense">
-              Gastado <Money value={filteredExpense} />
-            </span>
-          )}
-          {filteredIncome > 0 && (
-            <span className="income">
-              Ingresado <Money value={filteredIncome} />
-            </span>
-          )}
-          {filtered.length > 0 && (
-            <span className={filteredDifference < 0 ? "expense" : "income"}>
-              Diferencia <Money value={filteredDifference} />
-            </span>
-          )}
+          <span className="expense">
+            Gastado <Money value={filteredExpense} />
+          </span>
+          <span className="income">
+            Ingresado <Money value={filteredIncome} />
+          </span>
+          <span className={filteredDifference < 0 ? "expense" : "income"}>
+            Diferencia <Money value={filteredDifference} />
+          </span>
         </div>
       )}
 
       <TransactionList
         shown={shown}
         total={filtered.length}
-        expense={filteredExpense}
-        income={filteredIncome}
         hasMore={filtered.length > visible}
         onMore={() => setVisible((v) => v + PAGE_SIZE)}
         isFiltering={isFiltering}

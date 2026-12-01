@@ -127,6 +127,20 @@ describe("TransactionManager", () => {
     expect(screen.getByRole("button", { name: "Eliminar Gasto" })).toBeTruthy();
   });
 
+  it("muestra gastado, ingresado y diferencia sin necesidad de filtrar", () => {
+    setup([
+      { ...row("t1", "Mercadona"), amount: 30 },
+      { ...row("t2", "Nómina"), type: "income", amount: 100 },
+    ]);
+    const text = (screen.getByText("2 movimientos", { selector: "span" }).parentElement?.textContent ?? "").replace(
+      /\s/g,
+      " "
+    );
+    expect(text).toContain("Gastado 30,00 €");
+    expect(text).toContain("Ingresado 100,00 €");
+    expect(text).toContain("Diferencia 70,00 €");
+  });
+
   it("si el servidor rechaza el alta, la fila se quita y el formulario vuelve con lo escrito", async () => {
     setup([]);
     fireEvent.click(screen.getByRole("button", { name: "Añadir" }));

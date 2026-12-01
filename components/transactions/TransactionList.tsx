@@ -41,8 +41,6 @@ const COLUMNS: { column: SortColumn; label: string }[] = [
 export default function TransactionList({
   shown,
   total,
-  expense,
-  income,
   hasMore,
   onMore,
   isFiltering,
@@ -55,8 +53,6 @@ export default function TransactionList({
 }: {
   shown: Transaction[];
   total: number;
-  expense: number;
-  income: number;
   hasMore: boolean;
   onMore: () => void;
   isFiltering: boolean;
@@ -72,7 +68,6 @@ export default function TransactionList({
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const { column: sortColumn, direction: sortDirection } = parseSort(sort);
   const isDateSort = sortColumn === "date";
-  const difference = Math.round((income - expense) * 100) / 100;
 
   useEffect(() => {
     if (!menuFor) return;
@@ -201,24 +196,9 @@ export default function TransactionList({
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={3}>
+            <td colSpan={6}>
               {total} movimiento{total === 1 ? "" : "s"}
               {hasMore ? ` · mostrando ${shown.length}` : ""}
-            </td>
-            <td colSpan={3} style={{ textAlign: "right" }}>
-              {expense > 0 && (
-                <span className="expense">
-                  −<Money value={expense} />
-                </span>
-              )}
-              {income > 0 && (
-                <span className="income" style={{ marginLeft: 12 }}>
-                  +<Money value={income} />
-                </span>
-              )}
-              <span className={difference < 0 ? "expense" : "income"} style={{ marginLeft: 12 }}>
-                Diferencia <Money value={difference} />
-              </span>
             </td>
           </tr>
         </tfoot>
