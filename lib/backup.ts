@@ -457,17 +457,15 @@ export async function restoreBackup(
   if (plan.categories.length) {
     onProgress("Categorías…");
     for (const part of chunks(plan.categories)) {
-      const { error } = await s
-        .from("categories")
-        .insert(
-          part.map((c) => ({
-            household_id: householdId,
-            name: c.name,
-            icon: c.icon || "📦",
-            type: c.type,
-            is_default: false,
-          }))
-        );
+      const { error } = await s.from("categories").insert(
+        part.map((c) => ({
+          household_id: householdId,
+          name: c.name,
+          icon: c.icon || "📦",
+          type: c.type,
+          is_default: false,
+        }))
+      );
       if (error) fail("Categorías", error);
     }
   }

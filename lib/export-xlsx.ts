@@ -74,7 +74,11 @@ export type SheetData = {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 // Los nombres de hoja de Excel: máximo 31 caracteres y sin : \ / ? * [ ]
-export const sheetName = (name: string) => name.replace(/[:\\/?*[\]]/g, " ").trim().slice(0, 31) || "Hoja";
+export const sheetName = (name: string) =>
+  name
+    .replace(/[:\\/?*[\]]/g, " ")
+    .trim()
+    .slice(0, 31) || "Hoja";
 
 export async function downloadWorkbook(sheets: SheetData[], fileName: string) {
   const XLSX = await import("xlsx");

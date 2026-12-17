@@ -464,6 +464,7 @@ export default function GoalManager({
                 <label htmlFor="contrib-date">Fecha</label>
                 <DateInput
                   id="contrib-date"
+                  quick
                   value={contribForm.date}
                   onChange={(v) => setContribForm({ ...contribForm, date: v })}
                   required

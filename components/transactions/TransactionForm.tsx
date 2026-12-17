@@ -149,7 +149,7 @@ export default function TransactionForm({
           </div>
           <div className="field">
             <label htmlFor="tm-date">Fecha</label>
-            <DateInput id="tm-date" value={form.date} onChange={(v) => setForm({ ...form, date: v })} required />
+            <DateInput id="tm-date" quick value={form.date} onChange={(v) => setForm({ ...form, date: v })} required />
           </div>
           <div className="field">
             <label htmlFor="tm-merchant">Comercio</label>

@@ -513,3 +513,14 @@ html,body{overscroll-behavior-y:contain}.pull-indicator{position:fixed;top:calc(
 .dp-link{border:0;background:transparent;color:var(--primary);font-weight:650;font-size:13px;cursor:pointer;padding:4px 8px;border-radius:8px}
 .dp-link:hover:not(:disabled){background:var(--tint)}
 .dp-link:disabled{opacity:.4;cursor:not-allowed}
+.dp-day.in-range:not(.selected){background:var(--tint);border-radius:8px}
+.dp-quick{display:flex;gap:4px}
+/* En móvil el calendario sube desde abajo, con días más grandes para el dedo. */
+.dp-backdrop{position:fixed;inset:0;z-index:399;background:rgba(28,18,35,.45);animation:dp-fade .15s ease-out}
+@keyframes dp-fade{from{opacity:0}to{opacity:1}}
+.datepicker.dp-sheet{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:dp-up .2s ease-out}
+@keyframes dp-up{from{transform:translateY(100%)}to{transform:none}}
+.dp-sheet .dp-day{width:min(46px,11.5vw);height:min(46px,11.5vw);font-size:16px}
+.dp-sheet .dp-head strong{font-size:17px}
+.dp-sheet .dp-nav{width:40px;height:40px}
+.dp-sheet .dp-link{font-size:15px;padding:8px 12px}

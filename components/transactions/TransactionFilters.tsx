@@ -164,11 +164,25 @@ export default function TransactionFilters({
       </div>
       <div className="field">
         <label htmlFor="tf-from">Desde</label>
-        <DateInput id="tf-from" value={filters.dateFrom} onChange={(v) => onChange({ dateFrom: v })} />
+        <DateInput
+          id="tf-from"
+          max={filters.dateTo || undefined}
+          rangeFrom={filters.dateFrom}
+          rangeTo={filters.dateTo}
+          value={filters.dateFrom}
+          onChange={(v) => onChange({ dateFrom: v })}
+        />
       </div>
       <div className="field">
         <label htmlFor="tf-to">Hasta</label>
-        <DateInput id="tf-to" value={filters.dateTo} onChange={(v) => onChange({ dateTo: v })} />
+        <DateInput
+          id="tf-to"
+          min={filters.dateFrom || undefined}
+          rangeFrom={filters.dateFrom}
+          rangeTo={filters.dateTo}
+          value={filters.dateTo}
+          onChange={(v) => onChange({ dateTo: v })}
+        />
       </div>
       <div className="field">
         <label htmlFor="tf-min">Importe desde (€)</label>

@@ -165,7 +165,7 @@ export default function ScanReceipt({
         </div>
         <div className="field" style={{ marginTop: 12 }}>
           <label htmlFor="scanreceipt-fecha">Fecha</label>
-          <DateInput id="scanreceipt-fecha" value={date} onChange={(v) => setDate(v)} />
+          <DateInput id="scanreceipt-fecha" quick value={date} onChange={(v) => setDate(v)} />
         </div>
         <div className="field" style={{ marginTop: 12 }}>
           <label htmlFor="scanreceipt-categoria-sugerida">Categoría sugerida</label>

@@ -595,7 +595,14 @@ export type Database = {
         ];
       };
       ingest_failures: {
-        Row: { id: string; household_id: string; user_id: string | null; reason: string; raw: string; created_at: string };
+        Row: {
+          id: string;
+          household_id: string;
+          user_id: string | null;
+          reason: string;
+          raw: string;
+          created_at: string;
+        };
         Insert: {
           id?: string;
           household_id: string;

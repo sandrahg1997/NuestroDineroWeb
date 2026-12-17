@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { addDays, dateLabel, inRange, isoDate, MONTHS, monthCells, parseDate, shiftMonth } from "@/lib/calendar";
+import { dateKey } from "@/lib/utils";
 
 type Props = {
   value: string; // YYYY-MM-DD o ""
@@ -12,59 +14,52 @@ type Props = {
   disabled?: boolean;
   min?: string;
   max?: string;
+  // Pinta el tramo entre estas dos fechas (para pares Desde/Hasta).
+  rangeFrom?: string;
+  rangeTo?: string;
+  // Muestra «Ayer» junto a «Hoy», para apuntar gastos recientes.
+  quick?: boolean;
 };
 
-const MONTHS = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
 const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+const SHEET_QUERY = "(max-width: 600px)";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const parse = (s: string) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null;
-};
-const todayIso = () => {
-  const n = new Date();
-  return iso(n.getFullYear(), n.getMonth(), n.getDate());
-};
-const label = (s: string) => {
-  const p = parse(s);
-  return p ? `${p.d} ${MONTHS[p.m].slice(0, 3).toLowerCase()} ${p.y}` : "";
-};
-
-// Selector de fecha propio: calendario en desplegable, semana desde el lunes.
-export default function DateInput({ value, onChange, id, required, disabled, min, max }: Props) {
-  const sel = parse(value);
+// Selector de fecha propio: calendario en desplegable (hoja inferior en móvil),
+// semana desde el lunes y manejable con teclado.
+export default function DateInput({
+  value,
+  onChange,
+  id,
+  required,
+  disabled,
+  min,
+  max,
+  rangeFrom,
+  rangeTo,
+  quick,
+}: Props) {
+  const sel = parseDate(value);
   const now = new Date();
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [view, setView] = useState({ y: sel?.y ?? now.getFullYear(), m: sel?.m ?? now.getMonth() });
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
+  // Día que debe recibir el foco tras el siguiente render (navegación con teclado).
+  const focusRef = useRef<string | null>(null);
 
   function toggle() {
     if (!open) {
-      const p = parse(value);
+      const p = parseDate(value);
       if (p) setView({ y: p.y, m: p.m });
+      setSheet(window.matchMedia(SHEET_QUERY).matches);
     }
     setOpen(!open);
   }
 
   useLayoutEffect(() => {
-    if (!open || !btnRef.current) return;
+    if (!open || sheet || !btnRef.current) return;
     const place = () => {
       const r = btnRef.current!.getBoundingClientRect();
       const w = Math.min(308, window.innerWidth - 16);
@@ -81,7 +76,50 @@ export default function DateInput({ value, onChange, id, required, disabled, min
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
+  }, [open, sheet, view]);
+
+  // Al abrir, el foco pasa al día elegido (o a hoy); con el teclado se mueve por días.
+  useEffect(() => {
+    if (!open) return;
+    const want = focusRef.current;
+    focusRef.current = null;
+    const pop = popRef.current;
+    if (!pop) return;
+    const target =
+      (want && pop.querySelector<HTMLElement>(`[data-date="${want}"]:not(:disabled)`)) ||
+      pop.querySelector<HTMLElement>(".dp-day.selected, .dp-day.today, .dp-day:not(:disabled)");
+    target?.focus({ preventScroll: true });
   }, [open, view]);
+
+  function onGridKey(e: React.KeyboardEvent) {
+    const cur = (document.activeElement as HTMLElement | null)?.dataset.date;
+    if (!cur) return;
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (!(e.key in step)) return;
+    e.preventDefault();
+    const next = addDays(cur, step[e.key]);
+    const p = parseDate(next);
+    if (!p) return;
+    focusRef.current = next;
+    if (p.y !== view.y || p.m !== view.m) setView({ y: p.y, m: p.m });
+    else popRef.current?.querySelector<HTMLElement>(`[data-date="${next}"]:not(:disabled)`)?.focus();
+  }
+
+  // Tab no sale del calendario mientras está abierto.
+  function onPopKey(e: React.KeyboardEvent) {
+    if (e.key !== "Tab") return;
+    const els = popRef.current?.querySelectorAll<HTMLElement>("button:not([disabled])");
+    if (!els?.length) return;
+    const first = els[0];
+    const last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -107,28 +145,17 @@ export default function DateInput({ value, onChange, id, required, disabled, min
     };
   }, [open]);
 
-  function shift(delta: number) {
-    setView((v) => {
-      const d = new Date(v.y, v.m + delta, 1);
-      return { y: d.getFullYear(), m: d.getMonth() };
-    });
-  }
-
   function pick(v: string) {
     onChange(v);
     setOpen(false);
     btnRef.current?.focus();
   }
 
-  const first = new Date(view.y, view.m, 1);
-  const offset = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
-  const cells: (number | null)[] = [
-    ...Array<null>(offset).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  const today = todayIso();
-  const outOfRange = (v: string) => (min ? v < min : false) || (max ? v > max : false);
+  const cells = monthCells(view.y, view.m);
+  const today = dateKey();
+  const yesterday = addDays(today, -1);
+  const ok = (v: string) => inRange(v, min, max);
+  const hasRange = Boolean(rangeFrom && rangeTo && rangeFrom <= rangeTo);
 
   return (
     <>
@@ -143,66 +170,91 @@ export default function DateInput({ value, onChange, id, required, disabled, min
         onClick={toggle}
       >
         <CalendarDays size={16} aria-hidden="true" />
-        <span>{value ? label(value) : "Elegir fecha"}</span>
+        <span>{value ? dateLabel(value) : "Elegir fecha"}</span>
       </button>
       {required && (
         <input className="date-required" tabIndex={-1} aria-hidden="true" required value={value} onChange={() => {}} />
       )}
       {open &&
         createPortal(
-          <div
-            ref={popRef}
-            className="datepicker"
-            role="dialog"
-            aria-label="Calendario"
-            style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-          >
-            <div className="dp-head">
-              <button type="button" className="dp-nav" aria-label="Mes anterior" onClick={() => shift(-1)}>
-                <ChevronLeft size={18} />
-              </button>
-              <strong>
-                {MONTHS[view.m]} {view.y}
-              </strong>
-              <button type="button" className="dp-nav" aria-label="Mes siguiente" onClick={() => shift(1)}>
-                <ChevronRight size={18} />
-              </button>
-            </div>
-            <div className="dp-grid dp-weekdays">
-              {WEEKDAYS.map((w) => (
-                <span key={w}>{w}</span>
-              ))}
-            </div>
-            <div className="dp-grid">
-              {cells.map((d, i) => {
-                if (d === null) return <span key={`e${i}`} />;
-                const v = iso(view.y, view.m, d);
-                return (
-                  <button
-                    key={v}
-                    type="button"
-                    className={`dp-day${v === value ? " selected" : ""}${v === today ? " today" : ""}`}
-                    disabled={outOfRange(v)}
-                    onClick={() => pick(v)}
-                  >
-                    {d}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="dp-foot">
-              {!required ? (
-                <button type="button" className="dp-link" onClick={() => pick("")}>
-                  Borrar
+          <>
+            {sheet && <div className="dp-backdrop" aria-hidden="true" />}
+            <div
+              ref={popRef}
+              className={`datepicker${sheet ? " dp-sheet" : ""}`}
+              role="dialog"
+              aria-label="Calendario"
+              onKeyDown={onPopKey}
+              style={sheet ? undefined : { top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+            >
+              <div className="dp-head">
+                <button
+                  type="button"
+                  className="dp-nav"
+                  aria-label="Mes anterior"
+                  onClick={() => setView(shiftMonth(view, -1))}
+                >
+                  <ChevronLeft size={18} />
                 </button>
-              ) : (
-                <span />
-              )}
-              <button type="button" className="dp-link" disabled={outOfRange(today)} onClick={() => pick(today)}>
-                Hoy
-              </button>
+                <strong>
+                  {MONTHS[view.m]} {view.y}
+                </strong>
+                <button
+                  type="button"
+                  className="dp-nav"
+                  aria-label="Mes siguiente"
+                  onClick={() => setView(shiftMonth(view, 1))}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+              <div className="dp-grid dp-weekdays">
+                {WEEKDAYS.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
+              <div className="dp-grid" onKeyDown={onGridKey}>
+                {cells.map((d, i) => {
+                  if (d === null) return <span key={`e${i}`} />;
+                  const v = isoDate(view.y, view.m, d);
+                  const inside = hasRange && v >= rangeFrom! && v <= rangeTo!;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      data-date={v}
+                      className={`dp-day${v === value ? " selected" : ""}${v === today ? " today" : ""}${
+                        inside ? " in-range" : ""
+                      }`}
+                      disabled={!ok(v)}
+                      onClick={() => pick(v)}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="dp-foot">
+                {!required ? (
+                  <button type="button" className="dp-link" onClick={() => pick("")}>
+                    Borrar
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <span className="dp-quick">
+                  {quick && (
+                    <button type="button" className="dp-link" disabled={!ok(yesterday)} onClick={() => pick(yesterday)}>
+                      Ayer
+                    </button>
+                  )}
+                  <button type="button" className="dp-link" disabled={!ok(today)} onClick={() => pick(today)}>
+                    Hoy
+                  </button>
+                </span>
+              </div>
             </div>
-          </div>,
+          </>,
           document.body
         )}
     </>

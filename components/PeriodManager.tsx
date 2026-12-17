@@ -187,11 +187,27 @@ export default function PeriodManager({
           </div>
           <div className="field">
             <label htmlFor="periodmanager-desde">Desde</label>
-            <DateInput id="periodmanager-desde" value={start} onChange={(v) => setStart(v)} required />
+            <DateInput
+              id="periodmanager-desde"
+              max={end || undefined}
+              rangeFrom={start}
+              rangeTo={end}
+              value={start}
+              onChange={(v) => setStart(v)}
+              required
+            />
           </div>
           <div className="field">
             <label htmlFor="periodmanager-hasta">Hasta</label>
-            <DateInput id="periodmanager-hasta" value={end} onChange={(v) => setEnd(v)} required />
+            <DateInput
+              id="periodmanager-hasta"
+              min={start || undefined}
+              rangeFrom={start}
+              rangeTo={end}
+              value={end}
+              onChange={(v) => setEnd(v)}
+              required
+            />
           </div>
         </div>
         <RangeWarning from={start} to={end} periods={rows} />
@@ -225,6 +241,9 @@ export default function PeriodManager({
                       <label htmlFor="periodmanager-desde-2">Desde</label>
                       <DateInput
                         id="periodmanager-desde-2"
+                        max={draft.end || undefined}
+                        rangeFrom={draft.start}
+                        rangeTo={draft.end}
                         value={draft.start}
                         onChange={(v) => setDraft({ ...draft, start: v })}
                       />
@@ -233,6 +252,9 @@ export default function PeriodManager({
                       <label htmlFor="periodmanager-hasta-2">Hasta</label>
                       <DateInput
                         id="periodmanager-hasta-2"
+                        min={draft.start || undefined}
+                        rangeFrom={draft.start}
+                        rangeTo={draft.end}
                         value={draft.end}
                         onChange={(v) => setDraft({ ...draft, end: v })}
                       />

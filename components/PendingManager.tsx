@@ -28,7 +28,15 @@ export type PendingRow = {
 };
 export type FailureRow = { id: string; reason: string; raw: string; created_at: string };
 type Rule = { merchant_pattern: string; category_id: string };
-type Edit = { merchant: string; amount: string; date: string; categoryId: string; auto: boolean; note: string };
+type Edit = {
+  merchant: string;
+  amount: string;
+  date: string;
+  categoryId: string;
+  auto: boolean;
+  note: string;
+  concept: string;
+};
 
 const fmtAmount = (n: number) => n.toFixed(2).replace(".", ",");
 const when = (iso: string) => new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
@@ -118,7 +126,7 @@ function PendingItem({
             </div>
             <div className="field">
               <label htmlFor={`${id}-date`}>Fecha</label>
-              <DateInput id={`${id}-date`} value={edit.date} onChange={(v) => onChange({ date: v })} />
+              <DateInput quick id={`${id}-date`} value={edit.date} onChange={(v) => onChange({ date: v })} />
             </div>
             <div className="field">
               <label htmlFor={`${id}-category`}>Categoría</label>
@@ -136,6 +144,16 @@ function PendingItem({
                 ))}
               </select>
             </div>
+          </div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <label htmlFor={`${id}-concept`}>Concepto (opcional)</label>
+            <input
+              id={`${id}-concept`}
+              className="input"
+              value={edit.concept}
+              onChange={(e) => onChange({ concept: e.target.value })}
+              placeholder={edit.merchant.trim() || "Igual que el comercio"}
+            />
           </div>
           <div className="field" style={{ marginTop: 12 }}>
             <label htmlFor={`${id}-note`}>Nota (opcional)</label>
@@ -203,6 +221,7 @@ export default function PendingManager({
     categoryId: suggestCategoryId(row.merchant, categories, rules, row.type),
     auto: false,
     note: "",
+    concept: "",
   });
   const editOf = (row: PendingRow) => edits[row.id] ?? defaultEdit(row);
   const change = (row: PendingRow, patch: Partial<Edit>) =>
@@ -236,44 +255,55 @@ export default function PendingManager({
           categoryId: suggestCategoryId(row.merchant, categories, rules, row.type),
           auto: false,
           note: "",
+          concept: "",
         };
         return Boolean(e.categoryId) && isValid(e) && !row.possible_duplicate;
       }),
     [rows, edits, categories, rules]
   );
 
-  // Confirma uno; devuelve si salió bien. No refresca ni avisa: lo hace quien llama.
-  async function confirmRow(row: PendingRow, e: Edit): Promise<string | null> {
+  // Confirma uno; devuelve el mensaje de error, o null si salió bien. Los fallos que no
+  // impiden guardar el movimiento (recordar nombre, categoría o nota) se añaden a `warnings`.
+  // No refresca ni avisa: lo hace quien llama.
+  async function confirmRow(row: PendingRow, e: Edit, warnings: string[]): Promise<string | null> {
     const s = createClient();
     const merchant = e.merchant.trim();
-    const { data: txId, error } = await s.rpc("confirm_pending_transaction", {
+    const note = e.note.trim();
+    const args = {
       p_id: row.id,
-      p_concept: merchant,
+      p_concept: e.concept.trim() || merchant,
       p_merchant: merchant,
       p_amount: parseEdit(e),
       p_date: e.date,
       p_category_id: e.categoryId || null,
-    });
+    };
+    let { data: txId, error } = await s.rpc("confirm_pending_transaction", { ...args, p_note: note || null });
+    // Sin la migración de notas, la función no admite p_note: se confirma sin ella y se añade después.
+    if (error && note && /p_note|schema cache|could not find/i.test(error.message)) {
+      ({ data: txId, error } = await s.rpc("confirm_pending_transaction", args));
+      if (!error && txId) {
+        const { error: noteError } = await s
+          .from("transactions")
+          .update({ note: `Apple Pay · ${note}` })
+          .eq("id", txId);
+        if (noteError) warnings.push("no se pudo guardar la nota");
+      }
+    }
     if (error) return error.message;
-    // La RPC guarda la nota como «Apple Pay»; si has escrito una, se añade detrás.
-    const note = e.note.trim();
-    if (txId && note)
-      await s
-        .from("transactions")
-        .update({ note: `Apple Pay · ${note}` })
-        .eq("id", txId);
     if (txId && row.user_id === userId) notifyPartnerActivity(txId);
     // Si le has cambiado el nombre al comercio, se recuerda para los próximos pagos.
     if (row.raw_merchant && merchant && merchant !== row.merchant) {
       const key = aliasKey(row.raw_merchant);
-      if (key)
-        await s
+      if (key) {
+        const { error: aliasError } = await s
           .from("merchant_aliases")
           .upsert({ household_id: householdId, key, name: merchant }, { onConflict: "household_id,key" });
+        if (aliasError) warnings.push("no se pudo recordar el nombre del comercio");
+      }
     }
     // Aprende la categoría elegida para este comercio, igual que el escáner de tickets.
-    if (merchant && e.categoryId && row.type === "expense")
-      await s.from("merchant_category_rules").upsert(
+    if (merchant && e.categoryId && row.type === "expense") {
+      const { error: ruleError } = await s.from("merchant_category_rules").upsert(
         {
           household_id: householdId,
           merchant_pattern: merchant.toLowerCase(),
@@ -283,13 +313,16 @@ export default function PendingManager({
         },
         { onConflict: "household_id,merchant_pattern" }
       );
+      if (ruleError) warnings.push("no se pudo recordar la categoría de este comercio");
+    }
     return null;
   }
 
   async function confirmOne(row: PendingRow) {
     setOpenId(null);
     setBusy([row.id], true);
-    const message = await confirmRow(row, editOf(row));
+    const warnings: string[] = [];
+    const message = await confirmRow(row, editOf(row), warnings);
     setBusy([row.id], false);
     if (message) {
       toast(message, "error");
@@ -299,6 +332,7 @@ export default function PendingManager({
     }
     setRows((current) => current.filter((r) => r.id !== row.id));
     toast("Movimiento guardado", "success");
+    if (warnings.length) toast(`Guardado, pero ${warnings.join(" y ")}`, "error");
     router.refresh();
   }
 
@@ -317,9 +351,10 @@ export default function PendingManager({
     );
     const done: string[] = [];
     let lastError = "";
+    const warnings: string[] = [];
     // En serie: son pocos y así cada fallo se atribuye al pago que lo causó.
     for (const row of targets) {
-      const message = await confirmRow(row, editOf(row));
+      const message = await confirmRow(row, editOf(row), warnings);
       if (message) lastError = message;
       else done.push(row.id);
     }
@@ -331,6 +366,7 @@ export default function PendingManager({
     setRows((current) => current.filter((r) => !done.includes(r.id)));
     if (done.length)
       toast(`${done.length} ${done.length === 1 ? "movimiento guardado" : "movimientos guardados"}`, "success");
+    if (warnings.length) toast(`Guardados, pero ${[...new Set(warnings)].join(" y ")}`, "error");
     if (lastError) toast(`${targets.length - done.length} no se pudieron guardar: ${lastError}`, "error");
     router.refresh();
   }

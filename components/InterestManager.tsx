@@ -79,7 +79,7 @@ function DraftForm({
         </div>
         <div className="field">
           <label htmlFor="interest-date">Fecha del ingreso</label>
-          <DateInput id="interest-date" value={date} onChange={(v) => setDate(v)} required />
+          <DateInput id="interest-date" quick value={date} onChange={(v) => setDate(v)} required />
         </div>
         <div className="field">
           <label htmlFor="interest-category">Categoría</label>
