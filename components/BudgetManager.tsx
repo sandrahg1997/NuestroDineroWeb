@@ -8,7 +8,7 @@ import { useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
 import ExportButton from "./ExportButton";
 import { budgetSheets } from "@/lib/export-sheets";
-import { dateKey } from "@/lib/utils";
+import { dateKey, parseMoney } from "@/lib/utils";
 export default function BudgetManager({
   householdId,
   periodId,
@@ -41,7 +41,7 @@ export default function BudgetManager({
     const payload = {
       household_id: householdId,
       category_id: categoryId || null,
-      amount: Number(amount.replace(",", ".")),
+      amount: parseMoney(amount),
       period_id: periodId,
     };
     const existing = rows.find((r) => (r.category_id ?? null) === (categoryId || null));

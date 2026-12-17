@@ -1,3 +1,4 @@
+import { parseMoney } from "./utils";
 // Filtros guardados de Movimientos. Viven en este dispositivo (localStorage, por espacio):
 // no se comparten con tu pareja ni entre móviles. Las fechas "Este mes", "Este año" o
 // "Últimos 30 días" se guardan como relativas, para que el filtro siga valiendo mañana.
@@ -172,6 +173,6 @@ export const MAX_SAVED_FILTERS = MAX_SAVED;
 // Importe tecleado → número, o null si está vacío o no es un número.
 export function amountValue(text: string): number | null {
   if (!text.trim()) return null;
-  const n = Number(text.replace(",", "."));
+  const n = parseMoney(text);
   return Number.isFinite(n) ? n : null;
 }

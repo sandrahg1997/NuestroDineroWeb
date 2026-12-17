@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Category, TransactionType } from "@/lib/types";
 import { aliasKey } from "@/lib/merchant";
 import { suggestCategoryId } from "@/lib/receipt";
-import { notifyPartnerActivity } from "@/lib/utils";
+import { notifyPartnerActivity, parseMoney } from "@/lib/utils";
 import { useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
 import SwipeRow from "./transactions/SwipeRow";
@@ -40,7 +40,7 @@ type Edit = {
 
 const fmtAmount = (n: number) => n.toFixed(2).replace(".", ",");
 const when = (iso: string) => new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
-const parseEdit = (e: Edit) => Number(e.amount.replace(",", "."));
+const parseEdit = (e: Edit) => parseMoney(e.amount);
 const isValid = (e: Edit) => Number.isFinite(parseEdit(e)) && parseEdit(e) > 0 && Boolean(e.date);
 // "Guardar siempre sin preguntar" solo tiene sentido con un comercio reconocible y categoría.
 const canAuto = (row: PendingRow, e: Edit) =>

@@ -1,4 +1,5 @@
 import type { Frequency } from "./types";
+import { parseAmount } from "./ingest";
 
 export const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 
@@ -144,3 +145,12 @@ export function conceptOrDefault(concept: string, type: "expense" | "income", ..
 
 // Evento del navegador: se ha cambiado «¿Es cuenta remunerada?» en este espacio.
 export const INVESTMENT_CHANGED = "ourmoney:investment-changed";
+
+// Importe tecleado en español → número. «1.200» son mil doscientos (no 1,2), «12,5» y
+// «12.50» son doce y pico, y «1.234,56» tiene miles y decimales. Vacío → 0; si no es un
+// número → NaN (los formularios ya comprueban que sea mayor que cero).
+export function parseMoney(text: string): number {
+  if (!text.trim()) return 0;
+  const n = parseAmount(text);
+  return n === null ? NaN : n;
+}

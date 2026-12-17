@@ -4,7 +4,7 @@ import { createWorker } from "tesseract.js";
 import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/lib/types";
 import { merchantSuggestions, parseReceipt } from "@/lib/receipt";
-import { dateKey, notifyPartnerActivity } from "@/lib/utils";
+import { dateKey, notifyPartnerActivity, parseMoney } from "@/lib/utils";
 import { Camera, LoaderCircle, Save } from "lucide-react";
 import { useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
@@ -80,7 +80,7 @@ export default function ScanReceipt({
         user_id: userId,
         concept: merchant || "Compra",
         merchant,
-        amount: Number(amount.replace(",", ".")),
+        amount: parseMoney(amount),
         date,
         category_id: categoryId || null,
         type: "expense",

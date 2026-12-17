@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { parseMoney } from "@/lib/utils";
 
 type Props = {
   value: string;
@@ -33,7 +34,7 @@ const MoneyInput = forwardRef<HTMLInputElement, Props>(function MoneyInput(
         onBlur={(e) => {
           const raw = e.target.value.trim();
           if (!raw) return;
-          const n = Number(raw.replace(",", "."));
+          const n = parseMoney(raw);
           if (Number.isFinite(n)) onChange(n.toFixed(2).replace(".", ","));
         }}
       />

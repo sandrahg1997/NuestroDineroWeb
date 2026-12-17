@@ -4,7 +4,7 @@ import { compareTransactions, nextSort } from "@/lib/transaction-sort";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Transaction, TransactionType } from "@/lib/types";
 import Money from "@/components/Money";
-import { conceptOrDefault, dateKey, notifyPartnerActivity, TRANSACTION_LIST_FIELDS } from "@/lib/utils";
+import { conceptOrDefault, dateKey, notifyPartnerActivity, parseMoney, TRANSACTION_LIST_FIELDS } from "@/lib/utils";
 import {
   amountValue,
   loadSavedFilters,
@@ -257,7 +257,7 @@ export default function TransactionManager({
   async function save(again: boolean) {
     if (!form) return;
     const submitted = form;
-    const amount = Number(submitted.amount.replace(",", "."));
+    const amount = parseMoney(submitted.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
       toast("Introduce un importe válido mayor que cero.", "error");
       return;

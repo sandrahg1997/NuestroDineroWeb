@@ -3,6 +3,7 @@ import {
   monthKey,
   dateKey,
   nextMonthKey,
+  parseMoney,
   prevMonthKey,
   monthRange,
   monthLabel,
@@ -126,5 +127,25 @@ describe("conceptOrDefault", () => {
   it("sin sustitutos usa el tipo", () => {
     expect(conceptOrDefault("", "expense", "", undefined)).toBe("Gasto");
     expect(conceptOrDefault("", "income")).toBe("Ingreso");
+  });
+});
+
+describe("parseMoney", () => {
+  it("«1.200» son mil doscientos, no 1,2", () => {
+    expect(parseMoney("1.200")).toBe(1200);
+    expect(parseMoney("1.234.567")).toBe(1234567);
+  });
+  it("entiende decimales con coma o con punto", () => {
+    expect(parseMoney("12,5")).toBe(12.5);
+    expect(parseMoney("12.50")).toBe(12.5);
+    expect(parseMoney("0,99")).toBe(0.99);
+  });
+  it("entiende miles y decimales juntos", () => {
+    expect(parseMoney("1.234,56")).toBe(1234.56);
+    expect(parseMoney("1,234.56")).toBe(1234.56);
+  });
+  it("vacío es 0 y el texto raro es NaN", () => {
+    expect(parseMoney("  ")).toBe(0);
+    expect(parseMoney("abc")).toBeNaN();
   });
 });

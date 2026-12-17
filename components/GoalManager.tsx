@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import ExportButton from "./ExportButton";
 import { goalSheets } from "@/lib/export-sheets";
 import { daysLeftLabel, goalProgress, totalSaved, type Contribution, type Goal } from "@/lib/goals";
-import { dateKey } from "@/lib/utils";
+import { dateKey, parseMoney } from "@/lib/utils";
 import Money from "./Money";
 import MoneyInput from "./MoneyInput";
 import { trapFocus, useToast } from "./Toast";
@@ -17,7 +17,7 @@ const ICONS = ["🎯", "✈️", "🏠", "🚗", "💍", "👶", "🎓", "🛟",
 type GoalForm = { id?: string; title: string; icon: string; target: string; hasDate: boolean; date: string };
 type ContribForm = { goal: Goal; mode: "add" | "remove"; amount: string; date: string; note: string };
 
-const toNumber = (v: string) => Number(v.replace(",", "."));
+const toNumber = (v: string) => parseMoney(v);
 const fmtDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString("es-ES");
 
 export default function GoalManager({

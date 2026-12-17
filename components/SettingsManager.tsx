@@ -1,4 +1,5 @@
 "use client";
+import { parseAmount } from "@/lib/ingest";
 import { useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
@@ -248,7 +249,9 @@ export default function SettingsManager({
         const merchant = String(pick(r, "Comercio", "merchant") || "").trim();
         const catName = String(pick(r, "Categoría", "Categoria", "category") || "").trim();
         const note = String(pick(r, "Nota", "note") || "").trim();
-        const amt = Number(String(pick(r, "Importe", "amount") ?? "").replace(",", "."));
+        // Acepta números de Excel y textos con formato español («1.234,56», «12,5 €»).
+        const parsedAmount = parseAmount(pick(r, "Importe", "amount"));
+        const amt = parsedAmount && parsedAmount > 0 ? parsedAmount : 0;
         const d = normDate(pick(r, "Fecha", "date"));
         if ((t !== "expense" && t !== "income") || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !amt || amt <= 0) {
           skipped++;
