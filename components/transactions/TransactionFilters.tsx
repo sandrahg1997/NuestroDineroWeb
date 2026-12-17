@@ -4,6 +4,7 @@ import { DEFAULT_SORT, type TransactionSort } from "@/lib/transaction-sort";
 import type { Category, TransactionType } from "@/lib/types";
 import { detectPreset, NO_CATEGORY, presetRange, PRESET_LABELS, type DatePreset } from "@/lib/saved-filters";
 import { dateKey } from "@/lib/utils";
+import DateInput from "../DateInput";
 
 export type Filters = {
   type: "all" | TransactionType;
@@ -163,23 +164,11 @@ export default function TransactionFilters({
       </div>
       <div className="field">
         <label htmlFor="tf-from">Desde</label>
-        <input
-          id="tf-from"
-          className="input"
-          type="date"
-          value={filters.dateFrom}
-          onChange={(e) => onChange({ dateFrom: e.target.value })}
-        />
+        <DateInput id="tf-from" value={filters.dateFrom} onChange={(v) => onChange({ dateFrom: v })} />
       </div>
       <div className="field">
         <label htmlFor="tf-to">Hasta</label>
-        <input
-          id="tf-to"
-          className="input"
-          type="date"
-          value={filters.dateTo}
-          onChange={(e) => onChange({ dateTo: e.target.value })}
-        />
+        <DateInput id="tf-to" value={filters.dateTo} onChange={(v) => onChange({ dateTo: v })} />
       </div>
       <div className="field">
         <label htmlFor="tf-min">Importe desde (€)</label>

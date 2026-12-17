@@ -10,6 +10,7 @@ import { dateKey } from "@/lib/utils";
 import Money from "./Money";
 import MoneyInput from "./MoneyInput";
 import { trapFocus, useToast } from "./Toast";
+import DateInput from "./DateInput";
 
 const ICONS = ["🎯", "✈️", "🏠", "🚗", "💍", "👶", "🎓", "🛟", "🎁", "💻", "🏖️", "🛠️"];
 
@@ -390,14 +391,12 @@ export default function GoalManager({
                     checked={goalForm.hasDate}
                     onChange={(e) => setGoalForm({ ...goalForm, hasDate: e.target.checked })}
                   />
-                  <input
+                  <DateInput
                     id="goal-date"
-                    className="input"
-                    type="date"
                     disabled={!goalForm.hasDate}
                     value={goalForm.date}
                     min={goalForm.id ? undefined : today}
-                    onChange={(e) => setGoalForm({ ...goalForm, date: e.target.value })}
+                    onChange={(v) => setGoalForm({ ...goalForm, date: v })}
                   />
                 </div>
               </div>
@@ -463,12 +462,10 @@ export default function GoalManager({
               </div>
               <div className="field">
                 <label htmlFor="contrib-date">Fecha</label>
-                <input
+                <DateInput
                   id="contrib-date"
-                  className="input"
-                  type="date"
                   value={contribForm.date}
-                  onChange={(e) => setContribForm({ ...contribForm, date: e.target.value })}
+                  onChange={(v) => setContribForm({ ...contribForm, date: v })}
                   required
                 />
               </div>

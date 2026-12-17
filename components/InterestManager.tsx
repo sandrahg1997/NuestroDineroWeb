@@ -16,6 +16,7 @@ import { notifyPartnerActivity } from "@/lib/utils";
 import Money from "./Money";
 import MoneyInput from "./MoneyInput";
 import { useToast } from "./Toast";
+import DateInput from "./DateInput";
 
 const day = (value: string, year = false) =>
   new Date(`${value}T12:00:00`).toLocaleDateString("es-ES", {
@@ -78,14 +79,7 @@ function DraftForm({
         </div>
         <div className="field">
           <label htmlFor="interest-date">Fecha del ingreso</label>
-          <input
-            id="interest-date"
-            className="input"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-          />
+          <DateInput id="interest-date" value={date} onChange={(v) => setDate(v)} required />
         </div>
         <div className="field">
           <label htmlFor="interest-category">Categoría</label>

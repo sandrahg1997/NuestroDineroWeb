@@ -7,6 +7,7 @@ import { dateKey } from "@/lib/utils";
 import { merchantSuggestions } from "@/lib/receipt";
 import MoneyInput from "../MoneyInput";
 import { trapFocus } from "../Toast";
+import DateInput from "../DateInput";
 
 export type MerchantRule = { merchant_pattern: string; category_id: string };
 
@@ -148,14 +149,7 @@ export default function TransactionForm({
           </div>
           <div className="field">
             <label htmlFor="tm-date">Fecha</label>
-            <input
-              id="tm-date"
-              className="input"
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
-              required
-            />
+            <DateInput id="tm-date" value={form.date} onChange={(v) => setForm({ ...form, date: v })} required />
           </div>
           <div className="field">
             <label htmlFor="tm-merchant">Comercio</label>

@@ -10,6 +10,7 @@ import { CalendarRange, LoaderCircle, Pencil, Plus, Star, Trash2, TriangleAlert,
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useToast } from "./Toast";
+import DateInput from "./DateInput";
 
 type PeriodRow = Period & { expense: number; income: number };
 type EditDraft = { name: string; start: string; end: string };
@@ -186,25 +187,11 @@ export default function PeriodManager({
           </div>
           <div className="field">
             <label htmlFor="periodmanager-desde">Desde</label>
-            <input
-              id="periodmanager-desde"
-              className="input"
-              type="date"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              required
-            />
+            <DateInput id="periodmanager-desde" value={start} onChange={(v) => setStart(v)} required />
           </div>
           <div className="field">
             <label htmlFor="periodmanager-hasta">Hasta</label>
-            <input
-              id="periodmanager-hasta"
-              className="input"
-              type="date"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              required
-            />
+            <DateInput id="periodmanager-hasta" value={end} onChange={(v) => setEnd(v)} required />
           </div>
         </div>
         <RangeWarning from={start} to={end} periods={rows} />
@@ -236,22 +223,18 @@ export default function PeriodManager({
                     </div>
                     <div className="field">
                       <label htmlFor="periodmanager-desde-2">Desde</label>
-                      <input
+                      <DateInput
                         id="periodmanager-desde-2"
-                        className="input"
-                        type="date"
                         value={draft.start}
-                        onChange={(e) => setDraft({ ...draft, start: e.target.value })}
+                        onChange={(v) => setDraft({ ...draft, start: v })}
                       />
                     </div>
                     <div className="field">
                       <label htmlFor="periodmanager-hasta-2">Hasta</label>
-                      <input
+                      <DateInput
                         id="periodmanager-hasta-2"
-                        className="input"
-                        type="date"
                         value={draft.end}
-                        onChange={(e) => setDraft({ ...draft, end: e.target.value })}
+                        onChange={(v) => setDraft({ ...draft, end: v })}
                       />
                     </div>
                   </div>

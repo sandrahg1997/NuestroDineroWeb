@@ -8,6 +8,7 @@ import { dateKey, notifyPartnerActivity } from "@/lib/utils";
 import { Camera, LoaderCircle, Save } from "lucide-react";
 import { useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
+import DateInput from "./DateInput";
 export default function ScanReceipt({
   householdId,
   userId,
@@ -164,13 +165,7 @@ export default function ScanReceipt({
         </div>
         <div className="field" style={{ marginTop: 12 }}>
           <label htmlFor="scanreceipt-fecha">Fecha</label>
-          <input
-            id="scanreceipt-fecha"
-            className="input"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <DateInput id="scanreceipt-fecha" value={date} onChange={(v) => setDate(v)} />
         </div>
         <div className="field" style={{ marginTop: 12 }}>
           <label htmlFor="scanreceipt-categoria-sugerida">Categoría sugerida</label>

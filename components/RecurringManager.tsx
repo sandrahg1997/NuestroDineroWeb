@@ -11,6 +11,7 @@ import { trapFocus, useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
 import ExportButton from "./ExportButton";
 import { recurringSheets } from "@/lib/export-sheets";
+import DateInput from "./DateInput";
 
 type F = {
   id?: string;
@@ -476,12 +477,10 @@ export default function RecurringManager({
               </div>
               <div className="field">
                 <label htmlFor="recurringmanager-proxima-fecha">Próxima fecha</label>
-                <input
+                <DateInput
                   id="recurringmanager-proxima-fecha"
-                  className="input"
-                  type="date"
                   value={form.next_date}
-                  onChange={(e) => setForm({ ...form, next_date: e.target.value })}
+                  onChange={(v) => setForm({ ...form, next_date: v })}
                 />
               </div>
               <div className="field">
@@ -499,13 +498,11 @@ export default function RecurringManager({
               {form.has_end && (
                 <div className="field">
                   <label htmlFor="recurringmanager-fecha-fin">Fecha de finalización</label>
-                  <input
+                  <DateInput
                     id="recurringmanager-fecha-fin"
-                    className="input"
-                    type="date"
                     min={form.next_date}
                     value={form.end_date}
-                    onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+                    onChange={(v) => setForm({ ...form, end_date: v })}
                     required
                   />
                 </div>

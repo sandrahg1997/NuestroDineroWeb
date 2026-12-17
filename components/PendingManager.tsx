@@ -11,6 +11,7 @@ import { notifyPartnerActivity } from "@/lib/utils";
 import { useToast } from "./Toast";
 import MoneyInput from "./MoneyInput";
 import SwipeRow from "./transactions/SwipeRow";
+import DateInput from "./DateInput";
 
 export type PendingRow = {
   id: string;
@@ -27,7 +28,7 @@ export type PendingRow = {
 };
 export type FailureRow = { id: string; reason: string; raw: string; created_at: string };
 type Rule = { merchant_pattern: string; category_id: string };
-type Edit = { merchant: string; amount: string; date: string; categoryId: string; auto: boolean };
+type Edit = { merchant: string; amount: string; date: string; categoryId: string; auto: boolean; note: string };
 
 const fmtAmount = (n: number) => n.toFixed(2).replace(".", ",");
 const when = (iso: string) => new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
@@ -117,13 +118,7 @@ function PendingItem({
             </div>
             <div className="field">
               <label htmlFor={`${id}-date`}>Fecha</label>
-              <input
-                id={`${id}-date`}
-                className="input"
-                type="date"
-                value={edit.date}
-                onChange={(e) => onChange({ date: e.target.value })}
-              />
+              <DateInput id={`${id}-date`} value={edit.date} onChange={(v) => onChange({ date: v })} />
             </div>
             <div className="field">
               <label htmlFor={`${id}-category`}>Categoría</label>
@@ -141,6 +136,16 @@ function PendingItem({
                 ))}
               </select>
             </div>
+          </div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <label htmlFor={`${id}-note`}>Nota (opcional)</label>
+            <input
+              id={`${id}-note`}
+              className="input"
+              value={edit.note}
+              onChange={(e) => onChange({ note: e.target.value })}
+              placeholder="Observaciones sobre este pago"
+            />
           </div>
           {canAuto(row, edit) && (
             <label className="pending-auto">
@@ -197,6 +202,7 @@ export default function PendingManager({
     date: row.date,
     categoryId: suggestCategoryId(row.merchant, categories, rules, row.type),
     auto: false,
+    note: "",
   });
   const editOf = (row: PendingRow) => edits[row.id] ?? defaultEdit(row);
   const change = (row: PendingRow, patch: Partial<Edit>) =>
@@ -229,6 +235,7 @@ export default function PendingManager({
           date: row.date,
           categoryId: suggestCategoryId(row.merchant, categories, rules, row.type),
           auto: false,
+          note: "",
         };
         return Boolean(e.categoryId) && isValid(e) && !row.possible_duplicate;
       }),
@@ -248,6 +255,13 @@ export default function PendingManager({
       p_category_id: e.categoryId || null,
     });
     if (error) return error.message;
+    // La RPC guarda la nota como «Apple Pay»; si has escrito una, se añade detrás.
+    const note = e.note.trim();
+    if (txId && note)
+      await s
+        .from("transactions")
+        .update({ note: `Apple Pay · ${note}` })
+        .eq("id", txId);
     if (txId && row.user_id === userId) notifyPartnerActivity(txId);
     // Si le has cambiado el nombre al comercio, se recuerda para los próximos pagos.
     if (row.raw_merchant && merchant && merchant !== row.merchant) {
