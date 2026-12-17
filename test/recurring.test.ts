@@ -31,6 +31,11 @@ describe("parseAmount", () => {
     expect(parseAmount("12.5")).toBe(12.5);
     expect(parseAmount("1.234,56")).toBe(1234.56);
   });
+  it("«1.200» son mil doscientos, no 1,2", () => {
+    expect(parseAmount("1.200")).toBe(1200);
+    expect(parseAmount("1.234.567")).toBe(1234567);
+    expect(parseAmount("12.50")).toBe(12.5);
+  });
   it("NaN si está vacío o no es un número", () => {
     expect(parseAmount("")).toBeNaN();
     expect(parseAmount("1,2,3")).toBeNaN();

@@ -158,10 +158,7 @@ export default function BudgetManager({
                 <PiggyBank size={22} />
               </span>
               <strong>Sin presupuestos</strong>
-              <p>
-                Define un límite (general o por categoría) con el formulario de la izquierda y verás cuánto margen te
-                queda.
-              </p>
+              <p>Define un límite (general o por categoría) en «Definir presupuesto» y verás cuánto margen te queda.</p>
             </div>
           )}
         </div>

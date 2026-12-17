@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, CheckCheck, CreditCard, LoaderCircle, TriangleAlert, X } from "lucide-react";
@@ -28,6 +28,9 @@ export type PendingRow = {
 };
 export type FailureRow = { id: string; reason: string; raw: string; created_at: string };
 type Rule = { merchant_pattern: string; category_id: string };
+// Tiempo para pulsar «Deshacer» antes de confirmar o descartar de verdad.
+const UNDO_MS = 5000;
+type HeldAction = { kind: "confirm" | "discard"; row: PendingRow; edit: Edit; timer: ReturnType<typeof setTimeout> };
 type Edit = {
   merchant: string;
   amount: string;
@@ -210,8 +213,11 @@ export default function PendingManager({
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [bulk, setBulk] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Confirmados o descartados que aún se pueden deshacer: se quitan de la lista al
+  // momento, pero no se tocan en la base de datos hasta que pasa el plazo.
+  const held = useRef(new Map<string, HeldAction>());
   // Datos nuevos del servidor (tiempo real o tirar para recargar): sustituyen a los locales.
-  useEffect(() => setRows(initial), [initial]);
+  useEffect(() => setRows(initial.filter((r) => !held.current.has(r.id))), [initial]);
   useEffect(() => setFailures(initialFailures), [initialFailures]);
 
   const defaultEdit = (row: PendingRow): Edit => ({
@@ -318,23 +324,91 @@ export default function PendingManager({
     return null;
   }
 
-  async function confirmOne(row: PendingRow) {
-    setOpenId(null);
-    setBusy([row.id], true);
-    const warnings: string[] = [];
-    const message = await confirmRow(row, editOf(row), warnings);
-    setBusy([row.id], false);
-    if (message) {
-      toast(message, "error");
-      // Si ya lo confirmó la otra persona, se refresca para que desaparezca.
+  // Vuelve a poner en la lista un pago retenido (deshacer o fallo al guardarlo).
+  const restore = useCallback((row: PendingRow) => {
+    setRows((current) =>
+      current.some((r) => r.id === row.id)
+        ? current
+        : [...current, row].sort((x, y) => y.created_at.localeCompare(x.created_at))
+    );
+  }, []);
+
+  // Pasado el plazo, se hace de verdad: confirmar crea el movimiento; descartar borra el pendiente.
+  const commitHeld = useCallback(
+    async (id: string) => {
+      const item = held.current.get(id);
+      if (!item) return;
+      held.current.delete(id);
+      clearTimeout(item.timer);
+      if (item.kind === "discard") {
+        const { error } = await createClient().from("pending_transactions").delete().eq("id", id);
+        if (error) {
+          restore(item.row);
+          toast(`No se pudo descartar: ${error.message}`, "error");
+        }
+        router.refresh();
+        return;
+      }
+      const warnings: string[] = [];
+      const message = await confirmRow(item.row, item.edit, warnings);
+      if (message) {
+        // Si ya lo confirmó la otra persona, el refresco lo quita; si no, vuelve a la lista.
+        restore(item.row);
+        toast(message, "error");
+      } else if (warnings.length) toast(`Guardado, pero ${warnings.join(" y ")}`, "error");
       router.refresh();
-      return;
-    }
-    setRows((current) => current.filter((r) => r.id !== row.id));
-    toast("Movimiento guardado", "success");
-    if (warnings.length) toast(`Guardado, pero ${warnings.join(" y ")}`, "error");
-    router.refresh();
+    },
+    // confirmRow cambia en cada render pero solo usa datos que no cambian en esta pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [restore, router, toast]
+  );
+
+  // Si se sale de la pantalla con algo retenido, se hace ya en vez de perderlo. Cerrar la
+  // pestaña no lo pierde: el pago sigue en Pendientes y se puede volver a revisar.
+  // Se usa siempre la última versión de commitHeld sin volver a montar el efecto: si no,
+  // cualquier cambio de identidad de router o toast lo dispararía antes de tiempo.
+  const commitRef = useRef(commitHeld);
+  useEffect(() => {
+    commitRef.current = commitHeld;
+  }, [commitHeld]);
+  useEffect(() => {
+    const pending = held.current;
+    const flush = () => {
+      for (const id of [...pending.keys()]) commitRef.current(id);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  function undoHeld(id: string) {
+    const item = held.current.get(id);
+    if (!item) return;
+    clearTimeout(item.timer);
+    held.current.delete(id);
+    restore(item.row);
   }
+
+  // Se quita de la lista al momento y se puede deshacer unos segundos.
+  function hold(row: PendingRow, kind: HeldAction["kind"]) {
+    setOpenId(null);
+    const name = (kind === "confirm" ? editOf(row).merchant : row.merchant).trim() || "Pago";
+    held.current.set(row.id, {
+      kind,
+      row,
+      edit: editOf(row),
+      timer: setTimeout(() => commitHeld(row.id), UNDO_MS),
+    });
+    setRows((current) => current.filter((r) => r.id !== row.id));
+    toast(kind === "confirm" ? `«${name}» confirmado` : `«${name}» descartado`, "info", {
+      duration: UNDO_MS,
+      action: { label: "Deshacer", onClick: () => undoHeld(row.id) },
+    });
+  }
+
+  const confirmOne = (row: PendingRow) => hold(row, "confirm");
 
   async function confirmAll() {
     const targets = ready;
@@ -371,15 +445,7 @@ export default function PendingManager({
     router.refresh();
   }
 
-  async function discard(row: PendingRow) {
-    setOpenId(null);
-    setBusy([row.id], true);
-    const { error } = await createClient().from("pending_transactions").delete().eq("id", row.id);
-    setBusy([row.id], false);
-    if (error) return toast(error.message, "error");
-    setRows((current) => current.filter((r) => r.id !== row.id));
-    router.refresh();
-  }
+  const discard = (row: PendingRow) => hold(row, "discard");
 
   async function dismissFailure(f: FailureRow) {
     const { error } = await createClient().from("ingest_failures").delete().eq("id", f.id);

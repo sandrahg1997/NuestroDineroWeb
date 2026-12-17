@@ -37,7 +37,13 @@ export function dueLabel(date: string, today: string) {
 // Lo que el formulario da por importe: "12,50", "12.5" o "1.234,56".
 export function parseAmount(raw: string) {
   const s = raw.trim();
-  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  // Con coma: los puntos son de miles. Sin coma, «1.200» o «1.234.567» (grupos de 3) también.
+  const thousandsOnly = /^\d{1,3}(\.\d{3})+$/.test(s);
+  const normalized = s.includes(",")
+    ? s.replace(/\./g, "").replace(",", ".")
+    : thousandsOnly
+      ? s.replace(/\./g, "")
+      : s;
   const n = Number(normalized);
   return normalized && Number.isFinite(n) ? n : NaN;
 }

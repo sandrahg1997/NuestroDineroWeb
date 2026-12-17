@@ -524,3 +524,4 @@ html,body{overscroll-behavior-y:contain}.pull-indicator{position:fixed;top:calc(
 .dp-sheet .dp-head strong{font-size:17px}
 .dp-sheet .dp-nav{width:40px;height:40px}
 .dp-sheet .dp-link{font-size:15px;padding:8px 12px}
+.forecast-link{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}.forecast-link:hover{color:var(--primary)}

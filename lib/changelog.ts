@@ -8,6 +8,20 @@ export type ChangelogEntry = {
 // `version` debe ser único y ordenable (usamos fecha YYYY-MM-DD); `date` es el texto que se muestra.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2026-12-17",
+    date: "17 de diciembre de 2026",
+    items: [
+      "Nuevo: calendario propio para elegir fechas, con «Hoy» y «Ayer», teclado y, en el móvil, una hoja que sube desde abajo. En los filtros y en Periodos, «Desde» y «Hasta» se limitan entre sí y se marca el tramo.",
+      "Nuevo: en Pendientes puedes añadir un concepto y una nota antes de confirmar. La nota aparece en el movimiento.",
+      "Nuevo: en Pendientes, confirmar o descartar un pago se puede deshacer durante unos segundos.",
+      "Mejorado: en Inicio, «Recurrentes por cobrar» e «Ingresos recurrentes por llegar» llevan a Recurrentes.",
+      "Corregido: al cambiar de espacio ya no se quedan categorías, filtros ni formularios del espacio anterior.",
+      "Corregido: escribir «1.200» en un importe ya cuenta como 1.200 € (antes se leía como 1,20 €). También al importar un Excel con importes en formato español.",
+      "Corregido: en Histórico, «mismo periodo del año pasado» ya no se corre un día.",
+      "Mejorado: si una pantalla no consigue cargar sus datos, ahora ofrece «Reintentar» en vez de mostrarse vacía.",
+    ],
+  },
+  {
     version: "2026-12-01.5",
     date: "1 de diciembre de 2026",
     items: ["Mejorado: en las cuentas remuneradas, Inicio ya no muestra la previsión de cierre."],

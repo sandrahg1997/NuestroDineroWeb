@@ -385,7 +385,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </div>
             {forecast.pendingIncome > 0 && (
               <div>
-                <dt>Ingresos recurrentes por llegar</dt>
+                <dt>
+                  <Link href="/recurring" className="forecast-link">
+                    Ingresos recurrentes por llegar
+                  </Link>
+                </dt>
                 <dd className="income">
                   +<Money value={forecast.pendingIncome} />
                 </dd>
@@ -393,7 +397,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             )}
             {forecast.pendingExpense > 0 && (
               <div>
-                <dt>Recurrentes por cobrar</dt>
+                <dt>
+                  <Link href="/recurring" className="forecast-link">
+                    Recurrentes por cobrar
+                  </Link>
+                </dt>
                 <dd className="expense">
                   −<Money value={forecast.pendingExpense} />
                 </dd>
