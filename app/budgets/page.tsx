@@ -1,7 +1,7 @@
 import AppShell from "@/components/AppShell";
 import PageHeader from "@/components/PageHeader";
 import BudgetManager from "@/components/BudgetManager";
-import { getSessionContext } from "@/lib/data";
+import { failIf, getSessionContext } from "@/lib/data";
 import { redirect } from "next/navigation";
 
 export default async function Page() {
@@ -10,7 +10,7 @@ export default async function Page() {
   if (!householdId) redirect("/settings");
   if (!activePeriod) redirect("/periods");
 
-  const [{ data: b }, { data: c }, { data: t }] = await Promise.all([
+  const [{ data: b, error: bError }, { data: c, error: cError }, { data: t, error: tError }] = await Promise.all([
     supabase
       .from("budgets")
       .select("*,category:categories(*)")
@@ -25,6 +25,8 @@ export default async function Page() {
       .gte("date", activePeriod.start_date)
       .lte("date", activePeriod.end_date),
   ]);
+
+  failIf(bError, cError, tError);
 
   const spending: Record<string, number> = {};
   for (const x of t ?? [])

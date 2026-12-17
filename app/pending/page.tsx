@@ -1,13 +1,18 @@
 import AppShell from "@/components/AppShell";
 import PageHeader from "@/components/PageHeader";
 import PendingManager from "@/components/PendingManager";
-import { getSessionContext } from "@/lib/data";
+import { failIf, getSessionContext } from "@/lib/data";
 import { redirect } from "next/navigation";
 export default async function Page() {
   const { supabase, user, householdId, households, hideAmounts } = await getSessionContext();
   if (!user) redirect("/login");
   if (!householdId) redirect("/settings");
-  const [{ data: pending }, { data: failures }, { data: categories }, { data: rules }] = await Promise.all([
+  const [
+    { data: pending, error: pendingError },
+    { data: failures },
+    { data: categories, error: categoriesError },
+    { data: rules },
+  ] = await Promise.all([
     supabase
       .from("pending_transactions")
       .select("*")
@@ -22,6 +27,7 @@ export default async function Page() {
     supabase.from("categories").select("*").eq("household_id", householdId).order("name"),
     supabase.from("merchant_category_rules").select("merchant_pattern,category_id").eq("household_id", householdId),
   ]);
+  failIf(pendingError, categoriesError);
   const partnerEmail = households.find((h) => h.household_id === householdId)?.partner_email;
   return (
     <AppShell households={households} hideAmounts={hideAmounts}>

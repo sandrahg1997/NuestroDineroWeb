@@ -1,7 +1,7 @@
 import AppShell from "@/components/AppShell";
 import HistoricoChartsLoader from "@/components/HistoricoChartsLoader";
 import PageHeader from "@/components/PageHeader";
-import { getSessionContext } from "@/lib/data";
+import { failIf, getSessionContext } from "@/lib/data";
 import { fetchAll } from "@/lib/fetch-all";
 import { redirect } from "next/navigation";
 
@@ -13,7 +13,11 @@ export default async function HistoricoPage() {
   // El histórico se agrupa por periodos (rangos definidos por el usuario, que
   // pueden solaparse o no ser meses naturales), así que necesitamos las fechas
   // de cada movimiento para asignarlo a su periodo.
-  const [{ data: periods }, { data: transactions }, { data: categories }] = await Promise.all([
+  const [
+    { data: periods, error: periodsError },
+    { data: transactions, error: txError },
+    { data: categories, error: categoriesError },
+  ] = await Promise.all([
     supabase
       .from("periods")
       .select("id,name,start_date,end_date")
@@ -30,6 +34,7 @@ export default async function HistoricoPage() {
     supabase.from("categories").select("*").eq("household_id", householdId).order("name"),
   ]);
 
+  failIf(periodsError, txError, categoriesError);
   return (
     <AppShell households={households} hideAmounts={hideAmounts}>
       <PageHeader title="Histórico" subtitle="Evolución de tus gastos e ingresos periodo a periodo." />

@@ -33,8 +33,10 @@ function daysBetween(a: string, b: string) {
   return Math.round((Date.parse(`${b}T00:00:00`) - Date.parse(`${a}T00:00:00`)) / 86400000);
 }
 function addDays(iso: string, n: number) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + n);
+  // En UTC de punta a punta: con la hora local, en España la medianoche cae en el día
+  // anterior al convertirla con toISOString y el resultado salía un día corrido.
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 

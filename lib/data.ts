@@ -77,3 +77,11 @@ export async function getSessionContext() {
 
   return { supabase, user, householdId, households, activePeriod, hideAmounts };
 }
+
+// Si una consulta esencial falla, se corta con un error (la pantalla de «Reintentar»)
+// en vez de pintar la página vacía: unas categorías o movimientos que «desaparecen»
+// por un fallo de red parecen datos perdidos y llevan a duplicar cosas.
+export function failIf(...errors: ({ message: string } | null | undefined)[]) {
+  const error = errors.find(Boolean);
+  if (error) throw new Error(`No se pudieron cargar los datos: ${error.message}`);
+}

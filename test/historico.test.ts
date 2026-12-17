@@ -94,3 +94,22 @@ describe("sumPeriods", () => {
     expect(sumPeriods(evolution, new Set())).toMatchObject({ count: 0, avgExpense: 0, savingsRate: null });
   });
 });
+
+describe("año anterior sin depender de la zona horaria", () => {
+  // El periodo de referencia empieza el 2026-12-01: hace 365 días fue el 2025-12-01.
+  // Con el desfase de un día, "2025-11-29" empataba con el correcto y ganaba por ir antes.
+  const ps: PeriodRow[] = [
+    { id: "near", name: "Casi", start_date: "2025-11-29", end_date: "2025-11-30" },
+    { id: "exact", name: "Exacto", start_date: "2025-12-01", end_date: "2025-12-31" },
+    { id: "ref", name: "Ref", start_date: "2026-12-01", end_date: "2026-12-31" },
+  ];
+  const rs: HistoricoRow[] = [
+    { date: "2025-11-29", amount: 10, type: "expense", category_id: "super" },
+    { date: "2025-12-02", amount: 20, type: "expense", category_id: "super" },
+    { date: "2026-12-02", amount: 30, type: "expense", category_id: "super" },
+  ];
+  it("elige el periodo que empieza justo un año antes", () => {
+    const c = compareCategories(ps, expenseByPeriod(ps, rs), 2, "year", (id) => names[id]);
+    expect(c.baseLabel).toBe("Exacto");
+  });
+});

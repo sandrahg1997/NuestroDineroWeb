@@ -1,7 +1,7 @@
 import AppShell from "@/components/AppShell";
 import PageHeader from "@/components/PageHeader";
 import PeriodManager from "@/components/PeriodManager";
-import { getSessionContext } from "@/lib/data";
+import { failIf, getSessionContext } from "@/lib/data";
 import { fetchAll } from "@/lib/fetch-all";
 import { redirect } from "next/navigation";
 
@@ -10,7 +10,7 @@ export default async function Page() {
   if (!user) redirect("/login");
   if (!householdId) redirect("/settings");
 
-  const [{ data: periods }, { data: tx }] = await Promise.all([
+  const [{ data: periods, error: periodsError }, { data: tx, error: txError }] = await Promise.all([
     supabase.from("periods").select("*").eq("household_id", householdId).order("start_date", { ascending: false }),
     fetchAll((from, to) =>
       supabase
@@ -22,6 +22,7 @@ export default async function Page() {
     ),
   ]);
 
+  failIf(periodsError, txError);
   const rows = periods ?? [];
   const transactions = tx ?? [];
   const withSummary = rows.map((p) => {

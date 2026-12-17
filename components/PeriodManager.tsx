@@ -158,7 +158,11 @@ export default function PeriodManager({
     setRows(remaining);
     if (activeId === id) {
       const fallback = remaining[0]?.id ?? null;
-      await s.from("households").update({ active_period_id: fallback }).eq("id", householdId);
+      const { error: activeError } = await s
+        .from("households")
+        .update({ active_period_id: fallback })
+        .eq("id", householdId);
+      if (activeError) toast(`El periodo se borró, pero no se pudo cambiar el activo: ${activeError.message}`, "error");
       setActiveId(fallback);
     }
     setDeletingId(null);
