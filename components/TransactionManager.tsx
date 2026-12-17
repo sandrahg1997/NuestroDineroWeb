@@ -57,7 +57,8 @@ export default function TransactionManager({
 }) {
   const defaultType: TransactionType = investment ? "income" : "expense";
   const [rows, setRows] = useState(initial);
-  const [categories] = useState(initialCategories);
+  // Siempre las categorías del espacio actual: al cambiar de espacio llegan nuevas por props.
+  const categories = initialCategories;
   const [form, setForm] = useState<Form | null>(null);
   const [formResetKey, setFormResetKey] = useState(0);
   const [query, setQuery] = useState("");
@@ -82,6 +83,17 @@ export default function TransactionManager({
   useEffect(() => {
     setRows((prev) => [...prev.filter(isTemp), ...initial.filter((r) => !pendingDeletes.current.has(r.id))]);
   }, [initial]);
+
+  // Al cambiar de espacio se limpian búsqueda y filtros: apuntaban a categorías del anterior.
+  const lastHousehold = useRef(householdId);
+  useEffect(() => {
+    if (lastHousehold.current === householdId) return;
+    lastHousehold.current = householdId;
+    setFilters(NO_FILTERS);
+    setQuery("");
+    setVisible(PAGE_SIZE);
+    setForm(null);
+  }, [householdId]);
 
   useEffect(() => {
     const n = params.get("new");

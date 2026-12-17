@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { HouseholdOption } from "@/lib/data";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useState, useTransition } from "react";
+import { type ReactNode, useCallback, useEffect, useState, useTransition, Fragment } from "react";
 import {
   LayoutDashboard,
   ReceiptText,
@@ -277,7 +277,9 @@ export default function AppShell({
             </select>
           </div>
         )}
-        {children}
+        {/* Al cambiar de espacio todo el contenido se monta de nuevo: así ningún formulario,
+            filtro ni lista conserva datos del espacio anterior. */}
+        <Fragment key={activeHouseholdId ?? "sin-espacio"}>{children}</Fragment>
       </main>
 
       <nav className="mobile-nav">
