@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:LibroDeCuentas.Desktop.ViewModels" xmlns:core="using:LibroDeCuentas.Core"
+             x:Class="LibroDeCuentas.Desktop.Views.BankDialogView" x:DataType="vm:BankDialogVm">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}" />
+  </UserControl.KeyBindings>
+  <Border Classes="dialog" Width="440">
+    <StackPanel>
+      <TextBlock Classes="h2" Text="{Binding Title}" />
+      <TextBlock Classes="mute" Text="{Binding Subtitle}" Margin="0,2,0,6" TextWrapping="Wrap" />
+
+      <TextBlock Classes="label" Text="NOMBRE" />
+      <TextBox x:Name="NameBox" Text="{Binding Name}" Watermark="Ej. ING" MaxLength="30" />
+
+      <TextBlock Classes="label" Text="TIPO DE CUENTA" />
+      <TextBox Text="{Binding Kind}" Watermark="Ej. Cuenta nómina" MaxLength="40" />
+
+      <TextBlock Classes="label" Text="COLOR" />
+      <ItemsControl ItemsSource="{Binding Swatches}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SwatchVm">
+            <Button Classes="plain" Command="{Binding PickCommand}">
+              <Border Classes="ring" Classes.on="{Binding IsOn}">
+                <Border Width="28" Height="28" CornerRadius="14" Background="{Binding Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="label" Text="SALDO INICIAL (ANTES DEL PRIMER APUNTE)" />
+      <TextBox Text="{Binding InitialText}" Watermark="0,00" />
+
+      <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+
+      <Border Classes="note" IsVisible="{Binding IsEdit}" Margin="0,18,0,0">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="mute" FontSize="12.5" TextWrapping="Wrap" Text="{Binding RemoveHint}" />
+          <Button Classes="link" Foreground="#B5524A" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,22,0,0">
+        <Button Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" />
+        <Button Classes="primary" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

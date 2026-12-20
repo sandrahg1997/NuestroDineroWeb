@@ -1,0 +1,33 @@
+NUESTRO LIBRO DE CUENTAS
+========================
+
+INSTALAR (una sola vez, 1 minuto)
+---------------------------------
+1. Haz doble clic en  «Instalar.command».
+   Si macOS dice que no puede abrirlo: clic derecho sobre el archivo > Abrir > Abrir.
+   (En macOS 15 o más nuevo: Ajustes del Sistema > Privacidad y seguridad >
+    «Abrir igualmente», abajo del todo.)
+
+   Alternativa si no funciona: abre la app «Terminal», escribe  bash   (con un espacio
+   detrás), arrastra el archivo Instalar.command a la ventana y pulsa Intro.
+
+2. Se copia a la carpeta Aplicaciones y se abre sola. Desde entonces ábrela como
+   cualquier otra app (Launchpad, Spotlight o la carpeta Aplicaciones).
+
+ACTUALIZAR
+----------
+Cuando haya una versión nueva, repite el paso 1 con la carpeta nueva.
+Tus datos NO se tocan: viven fuera de la app.
+
+DÓNDE ESTÁN TUS DATOS
+---------------------
+  ~/Library/Application Support/LibroDeCuentas
+Dentro de la app: Ajustes > «Abrir la carpeta de datos».
+
+COPIAS DE SEGURIDAD
+-------------------
+ · La app hace una copia sola cada semana y otra antes de cada actualización
+   (carpeta «Copias», dentro de la de datos).
+ · Ajustes > «Hacer una copia ahora…» guarda una copia donde tú quieras
+   (pendrive, iCloud…). Guarda una de vez en cuando.
+ · Ajustes > «Recuperar una copia…» vuelve a cualquier copia anterior.

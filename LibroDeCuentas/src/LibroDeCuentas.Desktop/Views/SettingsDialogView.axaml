@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:LibroDeCuentas.Desktop.ViewModels" xmlns:core="using:LibroDeCuentas.Core"
+             x:Class="LibroDeCuentas.Desktop.Views.SettingsDialogView" x:DataType="vm:SettingsDialogVm">
+  <Border Classes="dialog" Width="500">
+    <StackPanel>
+      <TextBlock Classes="h2" Text="Ajustes y copias de seguridad" />
+
+      <TextBlock Classes="h3" Text="Tus datos" Margin="0,18,0,4" />
+      <TextBlock Classes="mute" TextWrapping="Wrap"
+                 Text="Todo lo que apuntas se guarda solo en este Mac, fuera de la app. Por eso, actualizar o reinstalar la app no borra nada." />
+      <SelectableTextBlock Text="{Binding DataFolder}" FontSize="12" Margin="0,8,0,8" TextWrapping="Wrap" />
+      <Button Classes="ghost" Content="Abrir la carpeta de datos" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Left" />
+
+      <TextBlock Classes="h3" Text="Copias de seguridad" Margin="0,22,0,4" />
+      <TextBlock Classes="mute" TextWrapping="Wrap" Text="{Binding LastBackupText}" />
+      <TextBlock Classes="mute" TextWrapping="Wrap" Margin="0,6,0,0"
+                 Text="Antes de cada actualización de la app también se guarda una copia sola. Guarda de vez en cuando una copia en un pendrive o en iCloud." />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+        <Button Classes="primary" Content="Hacer una copia ahora…" Command="{Binding BackupNowCommand}" />
+        <Button Classes="ghost" Content="Recuperar una copia…" Command="{Binding RestoreCommand}" />
+      </StackPanel>
+
+      <TextBlock Classes="h3" Text="Excel" Margin="0,22,0,4" />
+      <Button Classes="ghost" Content="Exportar todo a Excel (CSV)…" Command="{Binding ExportCsvCommand}" HorizontalAlignment="Left" />
+
+      <Border Classes="note" IsVisible="{Binding HasMessage}" Margin="0,18,0,0">
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12.5" />
+      </Border>
+
+      <Grid ColumnDefinitions="*,Auto" Margin="0,22,0,0">
+        <TextBlock Classes="mute small" Text="{Binding VersionText}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="ghost" Content="Cerrar" Command="{Binding CancelCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

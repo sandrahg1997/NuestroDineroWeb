@@ -1,0 +1,64 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LibroDeCuentas.Desktop.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://LibroDeCuentas/Styles/Theme.axaml" />
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <!-- Acento terracota en lugar del azul de Windows -->
+          <Color x:Key="SystemAccentColor">#C8745A</Color>
+          <Color x:Key="SystemAccentColorLight1">#D98266</Color>
+          <Color x:Key="SystemAccentColorLight2">#E9A98D</Color>
+          <Color x:Key="SystemAccentColorLight3">#F2C9B6</Color>
+          <Color x:Key="SystemAccentColorDark1">#B8644B</Color>
+          <Color x:Key="SystemAccentColorDark2">#A85A42</Color>
+          <Color x:Key="SystemAccentColorDark3">#8F4B36</Color>
+
+          <!-- Campos de texto -->
+          <SolidColorBrush x:Key="TextControlBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlBackgroundFocused">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlBorderBrush">#EADFCE</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver">#D9C8B0</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlBorderBrushFocused">#C8745A</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlForeground">#3B2F2A</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlForegroundPointerOver">#3B2F2A</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlForegroundFocused">#3B2F2A</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground">#B5A698</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver">#B5A698</SolidColorBrush>
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused">#B5A698</SolidColorBrush>
+
+          <!-- Desplegables -->
+          <SolidColorBrush x:Key="ComboBoxBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBackgroundFocused">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBorderBrush">#EADFCE</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver">#D9C8B0</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed">#C8745A</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxBorderBrushFocused">#C8745A</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FFFDF9</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#EADFCE</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxForeground">#3B2F2A</SolidColorBrush>
+
+          <!-- Selector de fecha -->
+          <SolidColorBrush x:Key="CalendarDatePickerBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerBackgroundPointerOver">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerBackgroundPressed">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerBorderBrush">#EADFCE</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPointerOver">#D9C8B0</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPressed">#C8745A</SolidColorBrush>
+          <SolidColorBrush x:Key="CalendarDatePickerForeground">#3B2F2A</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <CornerRadius x:Key="ControlCornerRadius">12</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

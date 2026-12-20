@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:LibroDeCuentas.Desktop.ViewModels" xmlns:core="using:LibroDeCuentas.Core"
+             x:Class="LibroDeCuentas.Desktop.Views.EntryDialogView" x:DataType="vm:EntryDialogVm">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}" />
+  </UserControl.KeyBindings>
+  <Border Classes="dialog" Width="440">
+    <StackPanel>
+      <TextBlock Classes="h2" Text="{Binding Title}" />
+      <TextBlock Classes="mute" Text="{Binding Subtitle}" Margin="0,2,0,14" />
+
+      <Border Background="#EFE4D3" CornerRadius="14" Padding="4">
+        <Grid ColumnDefinitions="*,*">
+          <Button Classes="seg" Classes.on="{Binding IsExpense}" Content="Gasto  ·  Debe" Command="{Binding SetExpenseCommand}" />
+          <Button Grid.Column="1" Classes="seg" Classes.on="{Binding !IsExpense}" Content="Ingreso  ·  Haber" Command="{Binding SetIncomeCommand}" />
+        </Grid>
+      </Border>
+
+      <TextBlock Classes="label" Text="CONCEPTO" />
+      <TextBox x:Name="ConceptBox" Text="{Binding Concept}" Watermark="Ej. Compra en el súper" MaxLength="80" />
+
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="IMPORTE" />
+          <TextBox Text="{Binding AmountText}" Watermark="0,00" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="FECHA" />
+          <CalendarDatePicker SelectedDate="{Binding Date}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" />
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="CATEGORÍA" />
+          <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="core:CategoryInfo">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Emoji}" /><TextBlock Text="{Binding Name}" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="BANCO" />
+          <ComboBox ItemsSource="{Binding Banks}" SelectedItem="{Binding Bank}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="core:Bank"><TextBlock Text="{Binding Name}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,22,0,0">
+        <Button Classes="link" Content="Eliminar" Foreground="#B5524A" IsVisible="{Binding IsEdit}" Command="{Binding DeleteCommand}" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" Margin="0,0,8,0" />
+        <Button Grid.Column="3" Classes="primary" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,333 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Ink">#3B2F2A</SolidColorBrush>
+    <SolidColorBrush x:Key="Mute">#9A8B80</SolidColorBrush>
+    <SolidColorBrush x:Key="CardBg">#FFFDF9</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#F0E7DB</SolidColorBrush>
+    <SolidColorBrush x:Key="Sand">#EFE4D3</SolidColorBrush>
+    <SolidColorBrush x:Key="Terra">#C8745A</SolidColorBrush>
+    <SolidColorBrush x:Key="TerraHover">#D17F65</SolidColorBrush>
+    <SolidColorBrush x:Key="Out">#B5524A</SolidColorBrush>
+    <SolidColorBrush x:Key="In">#5D8A63</SolidColorBrush>
+    <SolidColorBrush x:Key="FieldBorder">#EADFCE</SolidColorBrush>
+    <SolidColorBrush x:Key="HeaderBg">#FAF3E9</SolidColorBrush>
+    <FontFamily x:Key="Serif">Iowan Old Style, Georgia, Times New Roman, serif</FontFamily>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+
+  <!-- Textos -->
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.mute">
+    <Setter Property="Foreground" Value="{StaticResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Mute}" />
+    <Setter Property="Margin" Value="0,14,0,6" />
+  </Style>
+  <Style Selector="TextBlock.th">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{StaticResource Out}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+  </Style>
+
+  <!-- Contenedores -->
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{StaticResource CardBg}" />
+    <Setter Property="CornerRadius" Value="26" />
+    <Setter Property="BoxShadow" Value="0 18 40 -26 #886B4A3A" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.dialog">
+    <Setter Property="Background" Value="{StaticResource CardBg}" />
+    <Setter Property="CornerRadius" Value="26" />
+    <Setter Property="Padding" Value="26" />
+    <Setter Property="BoxShadow" Value="0 18 36 -14 #66000000" />
+  </Style>
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{StaticResource Sand}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.note">
+    <Setter Property="Background" Value="#F6ECDD" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="13,11" />
+  </Style>
+  <Style Selector="Border.row">
+    <Setter Property="Padding" Value="20,11" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.row:pointerover">
+    <Setter Property="Background" Value="#FDF8F1" />
+  </Style>
+  <Style Selector="StackPanel.rowactions">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.row:pointerover StackPanel.rowactions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Botones -->
+  <Style Selector="Button">
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.plain">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.plain:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource Terra}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="16,9" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource TerraHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#B8644B" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{StaticResource Out}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="16,9" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C25F57" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="{StaticResource CardBg}" />
+    <Setter Property="BorderBrush" Value="#E6D9C7" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="15,9" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Sand}" />
+    <Setter Property="BorderBrush" Value="#E6D9C7" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource Terra}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="#A85A42" />
+  </Style>
+
+  <Style Selector="Button.chip">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="13,5" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="#7D6B5E" />
+  </Style>
+  <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Sand}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
+    <Setter Property="Foreground" Value="#7D6B5E" />
+  </Style>
+  <Style Selector="Button.chip.on">
+    <Setter Property="Background" Value="{StaticResource Ink}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Ink}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Button.tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="14,7" />
+    <Setter Property="Foreground" Value="#8A7766" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#F5ECDD" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.tab.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource CardBg}" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="BoxShadow" Value="0 1 5 0 #226B4A3A" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Button.icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="Foreground" Value="#B9A793" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Sand}" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.icon.del:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Out}" />
+  </Style>
+
+  <!-- Tarjetas de banco -->
+  <Style Selector="Button.card">
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector="Button.card:pointerover">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.card.on">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.card Border.face">
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.card.on Border.face">
+    <Setter Property="RenderTransform" Value="translateY(-4px)" />
+    <Setter Property="BoxShadow" Value="0 16 28 -12 #55603A28" />
+  </Style>
+
+  <!-- Selector de color -->
+  <Style Selector="Button.swatch">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="BorderThickness" Value="3" />
+    <Setter Property="BorderBrush" Value="White" />
+  </Style>
+  <Style Selector="Button.swatch.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+  </Style>
+
+  <!-- Gasto / Ingreso -->
+  <Style Selector="Button.seg">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#8A7766" />
+  </Style>
+  <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#F5ECDD" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.seg.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource CardBg}" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="BoxShadow" Value="0 1 5 0 #226B4A3A" />
+  </Style>
+
+  <!-- Campos -->
+  <Style Selector="TextBox">
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="CalendarDatePicker">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="Border.ring">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.ring.on">
+    <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Border.catbar">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="8,7" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.catbar.on">
+    <Setter Property="Background" Value="#FAF0E3" />
+  </Style>
+  <Style Selector="ProgressBar.bar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{StaticResource Sand}" />
+  </Style>
+</Styles>

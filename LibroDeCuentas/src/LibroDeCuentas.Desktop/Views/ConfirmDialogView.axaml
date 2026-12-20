@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:LibroDeCuentas.Desktop.ViewModels" xmlns:core="using:LibroDeCuentas.Core"
+             x:Class="LibroDeCuentas.Desktop.Views.ConfirmDialogView" x:DataType="vm:ConfirmDialogVm">
+  <Border Classes="dialog" Width="400">
+    <StackPanel>
+      <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
+      <TextBlock Classes="mute" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,10,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,24,0,0">
+        <Button Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" />
+        <Button Classes="danger" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsDanger}" />
+        <Button Classes="primary" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}" IsVisible="{Binding !IsDanger}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:LibroDeCuentas.Desktop.ViewModels" xmlns:core="using:LibroDeCuentas.Core"
+             x:Class="LibroDeCuentas.Desktop.Views.TransferDialogView" x:DataType="vm:TransferDialogVm">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}" />
+  </UserControl.KeyBindings>
+  <Border Classes="dialog" Width="440">
+    <StackPanel>
+      <TextBlock Classes="h2" Text="Traspaso entre bancos" />
+      <TextBlock Classes="mute" TextWrapping="Wrap" Margin="0,2,0,6"
+                 Text="Mueve dinero de un banco a otro. No cuenta como gasto ni como ingreso." />
+
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="DESDE" />
+          <ComboBox ItemsSource="{Binding Banks}" SelectedItem="{Binding From}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="core:Bank"><TextBlock Text="{Binding Name}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="HACIA" />
+          <ComboBox ItemsSource="{Binding Banks}" SelectedItem="{Binding To}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="core:Bank"><TextBlock Text="{Binding Name}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="IMPORTE" />
+          <TextBox x:Name="AmountBox" Text="{Binding AmountText}" Watermark="0,00" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="FECHA" />
+          <CalendarDatePicker SelectedDate="{Binding Date}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" />
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,22,0,0">
+        <Button Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" />
+        <Button Classes="primary" Content="Hacer traspaso" Command="{Binding SaveCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,51 @@
+name: Libro de cuentas (app de Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LibroDeCuentas/**'
+      - '.github/workflows/libro-de-cuentas.yml'
+  pull_request:
+    paths:
+      - 'LibroDeCuentas/**'
+      - '.github/workflows/libro-de-cuentas.yml'
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+defaults:
+  run:
+    working-directory: LibroDeCuentas
+
+jobs:
+  mac:
+    name: Probar y empaquetar en macOS (chip Apple)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Tests (lógica, base de datos y pantallas)
+        run: dotnet test LibroDeCuentas.sln --configuration Release
+
+      - name: Crear la app (.app + .zip)
+        run: build/package-mac.sh osx-arm64
+
+      - name: Comprobar la firma local
+        run: codesign --verify --deep --strict --verbose=2 "dist/osx-arm64/Nuestro libro de cuentas/LibroDeCuentas.app"
+
+      - name: Subir el .zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: NuestroLibroDeCuentas-mac-chip-apple
+          path: LibroDeCuentas/dist/*.zip
+          if-no-files-found: error
