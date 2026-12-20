@@ -18,27 +18,27 @@ STAGE="$DIST/Nuestro libro de cuentas"
 APP="$STAGE/LibroDeCuentas.app"
 ZIP="$ROOT/dist/NuestroLibroDeCuentas-$VERSION-$RID.zip"
 
-echo "▸ Compilando $VERSION para $RID…"
+echo "▸ Compilando ${VERSION} para ${RID}..."
 rm -rf "$DIST" "$ZIP"
 mkdir -p "$DIST/publish" "$APP/Contents/MacOS" "$APP/Contents/Resources"
 dotnet publish "$PROJECT" -c Release -r "$RID" --self-contained true -o "$DIST/publish" \
   -p:DebugType=None -p:DebugSymbols=false
 
-echo "▸ Montando la app…"
+echo "▸ Montando la app..."
 cp -R "$DIST/publish/." "$APP/Contents/MacOS/"
 cp "$ROOT/assets/NuestroLibro.icns" "$APP/Contents/Resources/NuestroLibro.icns"
 sed "s/@VERSION@/$VERSION/g" "$ROOT/build/Info.plist" > "$APP/Contents/Info.plist"
 chmod +x "$APP/Contents/MacOS/LibroDeCuentas"
 
 if command -v codesign >/dev/null 2>&1; then
-  echo "▸ Firmando en local (ad-hoc)…"
+  echo "▸ Firmando en local (ad-hoc)..."
   codesign --force --deep --sign - "$APP"
 fi
 
 cp "$ROOT/build/Instalar.command" "$ROOT/build/LEEME.txt" "$STAGE/"
 chmod +x "$STAGE/Instalar.command"
 
-echo "▸ Creando el .zip…"
+echo "▸ Creando el .zip..."
 mkdir -p "$ROOT/dist"
 ( cd "$DIST"
   if command -v ditto >/dev/null 2>&1; then
@@ -47,4 +47,4 @@ mkdir -p "$ROOT/dist"
     zip -qry "$ZIP" "Nuestro libro de cuentas"
   fi )
 
-echo "✔ Listo: $ZIP"
+echo "✔ Listo: ${ZIP}"
