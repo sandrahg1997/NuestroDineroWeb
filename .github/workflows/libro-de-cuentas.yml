@@ -26,7 +26,7 @@ defaults:
 jobs:
   mac:
     name: Probar y empaquetar en macOS (chip Apple)
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
