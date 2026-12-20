@@ -140,7 +140,7 @@
                     </Border>
                   </ScrollViewer>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
-                    <Button Classes="ghost" Content="✎ Editar" IsVisible="{Binding IsBankSelected}" Command="{Binding EditBankCommand}" ToolTip.Tip="Editar este banco" />
+                    <Button Classes="ghost" Content="✎ Editar" MinWidth="92" HorizontalContentAlignment="Center" IsVisible="{Binding IsBankSelected}" Command="{Binding EditBankCommand}" ToolTip.Tip="Editar este banco" />
                     <Button Classes="ghost" Content="⇄ Traspaso" Command="{Binding NewTransferCommand}" />
                     <Button Classes="primary" Content="+ Apunte" Command="{Binding NewEntryCommand}" />
                   </StackPanel>
