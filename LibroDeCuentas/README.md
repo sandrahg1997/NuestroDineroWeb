@@ -56,6 +56,8 @@ correcciones hechas en el Excel se reflejan). Los bancos que no están en el Exc
   celda B1 y el saldo inicial de E5. Se saltan `Resumen`, `Gastos` y las hojas de hipoteca.
 - Los traspasos (`Traspaso a…` en el Debe y `Traspaso desde…` en el Haber, misma fecha e importe) se emparejan y
   se guardan como traspasos enlazados. Los que no tienen pareja se importan como apuntes normales, con aviso.
+- Si un banco tiene en su celda D1 «Recargas a tarjetas:», todo lo que entra (Haber) en una hoja de tarjeta se guarda
+  también como un Debe «Recarga …» de ese banco, enlazado como traspaso (así coincide con el saldo del Excel).
 - La categoría se adivina por el concepto (`CategoryGuesser`); se puede corregir a mano en la app.
 - Antes de aplicar se muestra un resumen y se guarda una copia de seguridad (`antes-de-importar-…` en «Copias»).
 - Se comprueba que el saldo resultante coincide con el «saldo actual» calculado por el Excel; si no, avisa.

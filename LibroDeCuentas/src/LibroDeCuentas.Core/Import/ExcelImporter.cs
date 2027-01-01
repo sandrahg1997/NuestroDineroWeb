@@ -25,6 +25,8 @@ public sealed class ImportedBank
     public List<ImportedEntry> Entries { get; } = new();
     /// <summary>El «saldo actual» que calculó el propio Excel (para comprobar que coincide).</summary>
     public long? ExcelFinalCents { get; init; }
+    /// <summary>Este banco financia las tarjetas: cada Haber de una tarjeta es, por detrás, un Debe de este banco.</summary>
+    public bool FundsCards { get; init; }
     public long FinalCents => InitialCents + Entries.Sum(e => e.HaberCents - e.DebeCents);
 }
 
@@ -67,7 +69,8 @@ public static class ExcelImporter
                      : "Cuenta";
             var initial = ToCents(sheet.Number(InitialRow, 5) ?? 0);
             var expected = sheet.Number(2, 5) is { } e2 ? ToCents(e2) : (long?)null;
-            var bank = new ImportedBank { Name = name, SheetName = sheet.Name, Kind = kind, InitialCents = initial, ExcelFinalCents = expected };
+            var fundsCards = sheet.Text(1, 4).StartsWith("Recargas", StringComparison.OrdinalIgnoreCase);
+            var bank = new ImportedBank { Name = name, SheetName = sheet.Name, Kind = kind, InitialCents = initial, ExcelFinalCents = expected, FundsCards = fundsCards };
 
             for (var r = FirstRow; r <= sheet.MaxRow; r++)
             {
@@ -95,6 +98,7 @@ public static class ExcelImporter
         if (plan.Banks.Count == 0)
             throw new ImportException("No encuentro ninguna pestaña de banco en ese Excel. ¿Es el archivo «Libro de cuentas»? Cada pestaña debe tener las columnas Fecha, Concepto, Debe, Haber y Saldo.");
 
+        AddCardTopUps(plan);
         PairTransfers(plan);
         foreach (var bank in plan.Banks)
             foreach (var en in bank.Entries)
@@ -149,6 +153,30 @@ public static class ExcelImporter
 
         foreach (var (bank, e) in outs.Concat(ins).Where(x => x.E.TransferKey == null))
             plan.Warnings.Add($"{bank.Name}, fila {e.Row}: «{e.Concept}» ({Money.Format(e.DebeCents + e.HaberCents)}) no tiene su pareja en el otro banco con la misma fecha e importe. Se importa como un apunte normal.");
+    }
+
+    /// <summary>
+    /// En el Excel, todo lo que entra (Haber) en una tarjeta es una recarga que sale sola del banco que las financia.
+    /// En la app se guarda como lo que es: un traspaso enlazado entre ese banco y la tarjeta.
+    /// </summary>
+    private static void AddCardTopUps(ImportPlan plan)
+    {
+        var funder = plan.Banks.FirstOrDefault(b => b.FundsCards);
+        if (funder == null) return;
+        foreach (var card in plan.Banks.Where(b => b.Kind == "Tarjeta" && b != funder))
+        {
+            var n = 0;
+            foreach (var e in card.Entries.Where(e => e.HaberCents > 0).ToList())
+            {
+                var key = $"r-{card.Name}-{++n}";
+                e.TransferKey = key;
+                funder.Entries.Add(new ImportedEntry
+                {
+                    Row = e.Row, Date = e.Date, Concept = $"Recarga {card.Name}", DebeCents = e.HaberCents,
+                    Category = Categories.TransferKey, TransferKey = key,
+                });
+            }
+        }
     }
 
     private static bool Mentions(string concept, string bankName) =>
