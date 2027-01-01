@@ -53,6 +53,19 @@ public class ScreenshotTests
     }
 
     [AvaloniaFact]
+    public void PantallaGrandeConMuchosBancos()
+    {
+        using var s = new Sandbox(demo: false);
+        var plan = LibroDeCuentas.Core.Import.ExcelImporter.Parse(Path.Combine(AppContext.BaseDirectory, "Fixtures", "libro-ejemplo.xlsx"));
+        s.Db.ApplyImport(plan.Banks);
+        var w = s.NewWindow(1440, 1300);
+        Shots.Save(w, "9-grande");
+        var w2 = s.NewWindow(1100, 1000);
+        Shots.Save(w2, "9b-pequena");
+        w.Close(); w2.Close();
+    }
+
+    [AvaloniaFact]
     public void BienvenidaSinBancos()
     {
         using var s = new Sandbox(demo: false);

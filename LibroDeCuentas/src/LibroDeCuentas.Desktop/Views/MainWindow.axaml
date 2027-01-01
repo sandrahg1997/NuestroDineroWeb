@@ -5,7 +5,7 @@
         x:Class="LibroDeCuentas.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Nuestro libro de cuentas"
-        Width="1200" Height="900" MinWidth="1080" MinHeight="700"
+        Width="1440" Height="940" MinWidth="1000" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Icon="avares://LibroDeCuentas/Assets/icon.png"
         Background="#FAF5EE">
@@ -45,8 +45,9 @@
       </Border.Background>
     </Border>
 
+    <LayoutTransformControl x:Name="Zoom">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <Border MaxWidth="1120" Margin="34,30,34,50" HorizontalAlignment="Stretch">
+      <Border MaxWidth="1180" Margin="34,30,34,50" HorizontalAlignment="Stretch">
         <StackPanel Spacing="8">
 
           <!-- Cabecera -->
@@ -63,7 +64,10 @@
                 <Button Classes="icon" Content="›" FontSize="18" Foreground="#3B2F2A" Command="{Binding NextMonthCommand}" />
               </StackPanel>
             </Border>
-            <Button Grid.Column="2" Classes="ghost" Content="Ajustes" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="+ Nuevo banco" IsVisible="{Binding HasBanks}" Command="{Binding NewBankCommand}" />
+              <Button Classes="ghost" Content="Ajustes" Command="{Binding OpenSettingsCommand}" />
+            </StackPanel>
           </Grid>
 
           <!-- Bienvenida (aún no hay bancos) -->
@@ -79,23 +83,23 @@
           </Border>
 
           <!-- Tarjetas de los bancos -->
-          <ScrollViewer IsVisible="{Binding HasBanks}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Spacing="16" Margin="2,10,2,24">
+          <Border IsVisible="{Binding HasBanks}" Margin="2,8,2,6" Padding="0,6,0,0">
+            <StackPanel>
               <ItemsControl ItemsSource="{Binding Cards}">
                 <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate>
+                  <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:BankCardVm">
-                    <Button Classes="plain card" Classes.on="{Binding IsSelected}" Command="{Binding SelectCommand}" Width="250" Height="136">
+                    <Button Classes="plain card" Classes.on="{Binding IsSelected}" Command="{Binding SelectCommand}" Width="206" Height="122" Margin="0,0,14,14">
                       <Border Classes="face" Background="{Binding Gradient}">
                         <Grid>
                           <Ellipse Width="140" Height="140" Fill="#26FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-40,-40,0" />
                           <Ellipse Width="110" Height="110" Fill="#18FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,34,-62" />
-                          <StackPanel Margin="20,17">
+                          <StackPanel Margin="16,13">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Kind}" FontSize="12" Foreground="#E8FFFFFF" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding BalanceText}" Classes="h2" FontSize="27" Foreground="White" Margin="0,10,0,5" />
+                            <TextBlock Text="{Binding BalanceText}" Classes="h2" FontSize="24" Foreground="White" Margin="0,6,0,4" />
                             <Border Background="#2EFFFFFF" CornerRadius="99" Padding="9,2" HorizontalAlignment="Left">
                               <TextBlock Text="{Binding DeltaText}" FontSize="12" Foreground="White" />
                             </Border>
@@ -106,17 +110,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button Classes="plain" Command="{Binding NewBankCommand}" Width="170" Height="136" VerticalAlignment="Top">
-                <Grid>
-                  <Rectangle Stroke="#DCCDB9" StrokeThickness="2" StrokeDashArray="4,4" RadiusX="24" RadiusY="24" />
-                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="+" FontSize="30" Foreground="#9A8B80" HorizontalAlignment="Center" />
-                    <TextBlock Text="Nuevo banco" Foreground="#9A8B80" HorizontalAlignment="Center" />
-                  </StackPanel>
-                </Grid>
-              </Button>
             </StackPanel>
-          </ScrollViewer>
+          </Border>
 
           <!-- Libro + panel lateral -->
           <Grid ColumnDefinitions="*,20,290" IsVisible="{Binding HasBanks}">
@@ -124,23 +119,23 @@
             <!-- Libro -->
             <Border Classes="panel" VerticalAlignment="Top">
               <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="20,18,20,14">
-                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalAlignment="Left">
-                    <Border Background="#EFE4D3" CornerRadius="14" Padding="4" HorizontalAlignment="Left">
+                <Border Background="#EFE4D3" CornerRadius="14" Padding="4" Margin="20,18,20,10">
+                  <Grid>
                       <ItemsControl ItemsSource="{Binding Tabs}">
                         <ItemsControl.ItemsPanel>
-                          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                          <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:TabVm">
-                            <Button Classes="tab" Classes.on="{Binding IsSelected}" Content="{Binding Title}" Command="{Binding SelectCommand}" />
+                            <Button Classes="tab" Classes.on="{Binding IsSelected}" Content="{Binding Title}" Command="{Binding SelectCommand}" Margin="0,0,4,0" />
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
-                    </Border>
-                  </ScrollViewer>
-                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
-                    <Button Classes="ghost" Content="✎ Editar" MinWidth="92" HorizontalContentAlignment="Center" IsVisible="{Binding IsBankSelected}" Command="{Binding EditBankCommand}" ToolTip.Tip="Editar este banco" />
+                  </Grid>
+                </Border>
+                <Grid ColumnDefinitions="*,Auto" Margin="20,0,20,14">
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                    <Button Classes="ghost" Content="Editar" MinWidth="96" HorizontalContentAlignment="Center" IsVisible="{Binding IsBankSelected}" Command="{Binding EditBankCommand}" ToolTip.Tip="Editar este banco" />
                     <Button Classes="ghost" Content="⇄ Traspaso" Command="{Binding NewTransferCommand}" />
                     <Button Classes="primary" Content="+ Apunte" Command="{Binding NewEntryCommand}" />
                   </StackPanel>
@@ -178,7 +173,7 @@
 
                 <!-- Cabecera de la tabla -->
                 <Border Background="#FAF3E9" Padding="20,10">
-                  <Grid ColumnDefinitions="68,*,112,112,126,56">
+                  <Grid ColumnDefinitions="68,*,130,130,140,56">
                     <Button Classes="plain" Command="{Binding ToggleSortCommand}" HorizontalAlignment="Left">
                       <TextBlock Classes="th" Text="{Binding SortLabel}" />
                     </Button>
@@ -191,7 +186,7 @@
 
                 <!-- Saldo inicial del mes -->
                 <Border Classes="row" IsVisible="{Binding ShowStartRow}" Background="#FDF9F2">
-                  <Grid ColumnDefinitions="68,*,112,112,126,56">
+                  <Grid ColumnDefinitions="68,*,130,130,140,56">
                     <TextBlock Grid.Column="1" Classes="mute" FontStyle="Italic" Text="{Binding StartLabel}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Classes="mute" FontStyle="Italic" Text="{Binding StartTotal}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
@@ -202,22 +197,22 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RowVm">
                       <Border Classes="row">
-                        <Grid ColumnDefinitions="68,*,112,112,126,56">
+                        <Grid ColumnDefinitions="68,*,130,130,140,56">
                           <TextBlock Classes="mute" Text="{Binding DateText}" VerticalAlignment="Center" />
-                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="11">
+                          <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="11">
                             <Border Width="36" Height="36" CornerRadius="12" Background="{Binding Tint}">
                               <TextBlock Text="{Binding Emoji}" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <StackPanel VerticalAlignment="Center">
-                              <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="{Binding Concept}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="200" />
-                                <Border Classes="tag" IsVisible="{Binding ShowBank}">
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBlock Text="{Binding Concept}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Concept}" />
+                                <Border Grid.Column="1" Classes="tag" IsVisible="{Binding ShowBank}" Margin="0,0,10,0">
                                   <TextBlock Text="{Binding BankName}" FontSize="11" FontWeight="SemiBold" Foreground="#8A7766" />
                                 </Border>
-                              </StackPanel>
+                              </Grid>
                               <TextBlock Classes="mute small" Text="{Binding CategoryName}" />
                             </StackPanel>
-                          </StackPanel>
+                          </Grid>
                           <TextBlock Grid.Column="2" Text="{Binding DebeText}" Foreground="#B5524A" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="3" Text="{Binding HaberText}" Foreground="#5D8A63" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="4" Text="{Binding TotalText}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -242,7 +237,7 @@
 
                 <!-- Totales -->
                 <Border Background="#FAF3E9" Padding="20,13" BorderBrush="#F0E7DB" BorderThickness="0,1,0,0" IsVisible="{Binding HasRows}">
-                  <Grid ColumnDefinitions="68,*,112,112,126,56">
+                  <Grid ColumnDefinitions="68,*,130,130,140,56">
                     <TextBlock Grid.Column="1" Text="{Binding FooterLabel}" FontWeight="Bold" />
                     <TextBlock Grid.Column="2" Text="{Binding FooterDebe}" Foreground="#B5524A" FontWeight="Bold" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="3" Text="{Binding FooterHaber}" Foreground="#5D8A63" FontWeight="Bold" HorizontalAlignment="Right" />
@@ -266,10 +261,10 @@
                     <TextBlock Grid.Column="1" Text="{Binding SumExpense}" Foreground="#B5524A" FontWeight="SemiBold" />
                   </Grid>
                   <Border Height="1" Background="#EFE4D3" Margin="0,6" />
-                  <Grid ColumnDefinitions="*,Auto" Margin="0,4">
-                    <TextBlock Classes="mute" Text="{Binding SavedLabel}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Classes="h2" Text="{Binding SavedText}" Foreground="{Binding SavedBrush}" />
-                  </Grid>
+                  <StackPanel Margin="0,6">
+                    <TextBlock Classes="mute" Text="{Binding SavedLabel}" />
+                    <TextBlock Classes="h2" Text="{Binding SavedText}" Foreground="{Binding SavedBrush}" Margin="0,2,0,0" />
+                  </StackPanel>
                   <Grid ColumnDefinitions="*,Auto" Margin="0,7">
                     <TextBlock Classes="mute" Text="Saldo al cerrar el mes" />
                     <TextBlock Grid.Column="1" Text="{Binding EndText}" FontWeight="SemiBold" />
@@ -319,12 +314,15 @@
         </StackPanel>
       </Border>
     </ScrollViewer>
+    </LayoutTransformControl>
 
     <!-- Ventanas emergentes -->
     <Border x:Name="Overlay" IsVisible="{Binding IsDialogOpen}" Background="#8C3B2F2A" PointerPressed="OnOverlayPressed">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <LayoutTransformControl x:Name="DialogZoom" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
         <ContentControl Content="{Binding Dialog}" Margin="24" />
       </ScrollViewer>
+      </LayoutTransformControl>
     </Border>
 
     <!-- Aviso breve -->
