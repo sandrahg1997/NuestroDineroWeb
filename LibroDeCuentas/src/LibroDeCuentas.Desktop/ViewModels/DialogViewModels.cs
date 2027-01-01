@@ -327,16 +327,16 @@ public sealed partial class SettingsDialogVm : DialogViewModel
     }
 
     [RelayCommand]
-    private async Task ExportCsvAsync()
+    private async Task ExportExcelAsync()
     {
         var files = Main.Files;
         if (files == null) return;
         var suggested = $"Libro-de-cuentas-{DateTime.Now:yyyy-MM-dd}";
-        var target = await files.PickSaveAsync("Exportar a Excel (CSV)", suggested, "csv", "Hoja de cálculo (CSV)");
+        var target = await files.PickSaveAsync("Exportar a Excel", suggested, "xlsx", "Excel (.xlsx)");
         if (target == null) return;
         try
         {
-            CsvExporter.WriteFile(target, Main.Db.GetBanks(), Main.Db.GetEntries());
+            XlsxExporter.WriteFile(target, Main.Db.GetBanks(), Main.Db.GetEntries());
             Say($"Exportado a {target}", false);
         }
         catch (Exception ex) { Say("No se pudo exportar: " + ex.Message, true); }

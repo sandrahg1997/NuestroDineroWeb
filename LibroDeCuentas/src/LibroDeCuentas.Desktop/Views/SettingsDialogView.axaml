@@ -24,7 +24,7 @@
                  Text="Si llevas las cuentas en el Excel «Libro de cuentas», impórtalo aquí cuando quieras (por ejemplo, cada 15 días). El Excel manda: lo que diga el Excel sustituye lo de la app en esos bancos. Antes se hace una copia de seguridad." />
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
         <Button Classes="primary" Content="Importar desde Excel…" Command="{Binding ImportExcelCommand}" />
-        <Button Classes="ghost" Content="Exportar todo a Excel (CSV)…" Command="{Binding ExportCsvCommand}" />
+        <Button Classes="ghost" Content="Exportar todo a Excel (.xlsx)…" Command="{Binding ExportExcelCommand}" />
       </StackPanel>
 
       <Border Classes="note" IsVisible="{Binding HasMessage}" Margin="0,18,0,0">

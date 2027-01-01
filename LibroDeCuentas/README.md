@@ -14,7 +14,7 @@ Los datos son locales: viven en el propio Mac, no hay servidor ni cuentas.
 - **Filtros**: mes, búsqueda (sin distinguir tildes), tipo (gastos/ingresos/traspasos), categoría y orden.
 - **Resumen del mes** y **gastos por categoría**.
 - **Copias de seguridad**: automática semanal, automática antes de actualizar, manual a donde quieras, y recuperar.
-- **Exportar a Excel (CSV)**.
+- **Exportar a Excel (.xlsx)**: una pestaña «Todos» y una por banco, con el mismo formato del Libro de cuentas (se puede volver a importar).
 
 ## Estructura
 ```

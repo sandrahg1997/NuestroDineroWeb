@@ -226,3 +226,55 @@ public class RecargasDeTarjetaTests
         try { Directory.Delete(dir, true); } catch { }
     }
 }
+
+public class ExportarExcelTests
+{
+    [Fact]
+    public void Lo_exportado_se_vuelve_a_importar_con_los_mismos_saldos()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "libro-exp-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "libro.db");
+            Migrator.Migrate(path, Migrations.All, Path.Combine(dir, "Copias"));
+            var db = new LedgerDb(path);
+            DemoData.Seed(db);
+            var banks = db.GetBanks(); var entries = db.GetEntries();
+            var file = Path.Combine(dir, "export.xlsx");
+
+            XlsxExporter.WriteFile(file, banks, entries);
+
+            if (Environment.GetEnvironmentVariable("LIBRO_EXPORT_OUT") is { Length: > 0 } outPath) File.Copy(file, outPath, true);
+            var plan = ExcelImporter.Parse(file);
+            Assert.Empty(plan.Warnings);
+            Assert.Equal(banks.Count, plan.Banks.Count);
+            foreach (var b in banks)
+            {
+                var p = plan.Banks.Single(x => x.Name == b.Name);
+                var expected = b.InitialCents + entries.Where(e => e.BankId == b.Id).Sum(e => e.NetCents);
+                Assert.Equal(b.InitialCents, p.InitialCents);
+                Assert.Equal(expected, p.FinalCents);
+                Assert.Equal(expected, p.ExcelFinalCents);
+                Assert.Equal(entries.Count(e => e.BankId == b.Id), p.Entries.Count);
+            }
+        }
+        finally { try { Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void Los_nombres_de_pestaña_no_tienen_caracteres_prohibidos_ni_se_repiten()
+    {
+        var banks = new List<Bank> { new() { Id = 1, Name = "A/B: ahorro" }, new() { Id = 2, Name = "a/b: ahorro" }, new() { Id = 3, Name = new string('x', 40) } };
+        var file = Path.Combine(Path.GetTempPath(), "libro-nom-" + Guid.NewGuid().ToString("N") + ".xlsx");
+        try
+        {
+            XlsxExporter.WriteFile(file, banks, new List<Entry>());
+            var names = XlsxReader.Read(file).Sheets.Select(s => s.Name).ToList();
+            Assert.Equal(4, names.Count);
+            Assert.Equal(names.Count, names.Select(n => n.ToLowerInvariant()).Distinct().Count());
+            Assert.All(names, n => { Assert.True(n.Length <= 31); Assert.DoesNotContain(n, c => "[]:*?/\\".Contains(c)); });
+        }
+        finally { File.Delete(file); }
+    }
+}
