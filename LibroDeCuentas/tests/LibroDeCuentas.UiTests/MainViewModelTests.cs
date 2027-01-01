@@ -13,14 +13,14 @@ public class MainViewModelTests
         using var s = new Sandbox(demo: true);
         var vm = s.NewVm();
         Assert.Equal("Diciembre 2026", vm.MonthLabel);
-        Assert.Equal(3, vm.Cards.Count);
+        Assert.Equal(4, vm.Cards.Count);
         Assert.Equal(4, vm.Tabs.Count);               // 3 bancos + Total general
-        Assert.True(vm.Cards[0].IsSelected);
+        Assert.True(vm.Cards[1].IsSelected);
         Assert.Equal(5, vm.Rows.Count);
         Assert.Equal("Saldo a 1 de diciembre", vm.StartLabel);
         Assert.Equal("2263,60\u00A0€", vm.StartTotal);
         Assert.Equal("2810,10\u00A0€", vm.EndText);
-        Assert.Equal("2810,10\u00A0€", vm.Cards[0].BalanceText);
+        Assert.Equal("2810,10\u00A0€", vm.Cards[1].BalanceText);
     }
 
     [AvaloniaFact]
@@ -233,7 +233,7 @@ public class MainViewModelTests
         Assert.Equal("Ponle un nombre al banco.", d.Error);
         d.Name = "ING"; d.InitialText = "250,50"; d.ColorIndex = 3;
         d.SaveCommand.Execute(null);
-        Assert.Equal(4, vm.Cards.Count);
+        Assert.Equal(5, vm.Cards.Count);
         Assert.Equal("ING", vm.Cards.First(c => c.IsSelected).Name);
         Assert.Equal("250,50\u00A0€", vm.Cards.First(c => c.IsSelected).BalanceText);
         Assert.False(vm.HasRows);
@@ -250,7 +250,7 @@ public class MainViewModelTests
         Assert.Equal("Archivar banco", d.RemoveLabel);
         d.RemoveCommand.Execute(null);
         ((ConfirmDialogVm)vm.Dialog!).ConfirmCommand.Execute(null);
-        Assert.Equal(2, vm.Cards.Count);
+        Assert.Equal(3, vm.Cards.Count);
         vm.Tabs[^1].SelectCommand.Execute(null);
         Assert.Equal("8334,30\u00A0€", vm.EndText);       // 8498,82 − 164,52 de Santander
     }
@@ -294,7 +294,7 @@ public class MainViewModelTests
     {
         using var s = new Sandbox(demo: true);
         var vm = s.NewVm();
-        Assert.Equal(3, vm.Cards.Count);
+        Assert.Equal(4, vm.Cards.Count);
 
         vm.StartImport(ExcelFixture);
         var d = Assert.IsType<ConfirmDialogVm>(vm.Dialog);
@@ -303,12 +303,12 @@ public class MainViewModelTests
         Assert.Contains("• BBVA: 6 movimientos", d.Message);
         Assert.Contains("Traspasos entre bancos: 1", d.Message);
         Assert.Contains("Avisos", d.Message);
-        Assert.Equal(3, vm.Cards.Count);                    // todavía no ha cambiado nada
+        Assert.Equal(4, vm.Cards.Count);                    // todavía no ha cambiado nada
 
         d.ConfirmCommand.Execute(null);
 
         Assert.Null(vm.Dialog);
-        Assert.Equal(8, vm.Cards.Count);                    // BBVA y Santander ya existían (mismo nombre); Remunerada se queda; 5 nuevos
+        Assert.Equal(9, vm.Cards.Count);                    // BBVA y Santander ya existían (mismo nombre); Remunerada se queda; 5 nuevos
         Assert.Equal(6 + 2, s.Db.GetEntries().Count(e => s.Db.GetBanks().Single(b => b.Id == e.BankId).Name is "BBVA" or "Virtual"));
         Assert.DoesNotContain(s.Db.GetEntries(), e => e.Concept == "Alquiler");   // apuntes de la demo en BBVA: desaparecen, manda el Excel
         Assert.Contains(System.IO.Directory.GetFiles(s.Paths.BackupDir), f => Path.GetFileName(f).StartsWith("antes-de-importar"));
@@ -337,5 +337,31 @@ public class MainViewModelTests
         var d = Assert.IsType<ConfirmDialogVm>(vm.Dialog);
         Assert.Equal("No se puede importar", d.Title);
         Assert.Contains("xlsx", d.Message);
+    }
+}
+
+public class TarjetaTotalTests
+{
+    [AvaloniaFact]
+    public void La_tarjeta_total_enseña_todo_el_historial_hasta_su_saldo()
+    {
+        using var s = new Sandbox(demo: true);
+        var vm = s.NewVm();
+        var total = vm.Cards[0];
+        Assert.Equal("Total", total.Name);
+
+        vm.Month = 1; vm.Year = 2026;                  // un mes anterior: solo debería ver ese mes sin la tarjeta
+        var soloMes = vm.Rows.Count;
+        vm.Year = 2026; vm.Month = 12;
+        total.SelectCommand.Execute(null);
+
+        Assert.True(vm.ShowAll);
+        Assert.True(vm.Cards[0].IsSelected);
+        Assert.NotEmpty(vm.Rows);
+        Assert.Equal(vm.Cards[0].BalanceText, vm.FooterTotal);   // el último total acumulado = saldo de la tarjeta
+        Assert.True(vm.Rows.Count >= soloMes);
+
+        vm.Tabs[0].SelectCommand.Execute(null);                  // volver a un banco sale del historial
+        Assert.False(vm.ShowAll);
     }
 }

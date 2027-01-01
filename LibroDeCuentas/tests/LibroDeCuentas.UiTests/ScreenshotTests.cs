@@ -16,6 +16,8 @@ public class ScreenshotTests
 
         Shots.Save(w, "1-libro");
 
+        vm.Cards[0].SelectCommand.Execute(null);
+        Shots.Save(w, "1b-total-historial");
         vm.Tabs[^1].SelectCommand.Execute(null);
         vm.Chips[1].PickCommand.Execute(null);
         Shots.Save(w, "2-total-gastos");

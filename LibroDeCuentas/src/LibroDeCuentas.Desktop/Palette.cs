@@ -31,5 +31,13 @@ public static class Palette
         };
     }
 
+    /// <summary>Tarjeta «Total»: oscura, para distinguirla de las de los bancos.</summary>
+    public static IBrush Dark() => new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Color.Parse("#4A3B33"), 0), new GradientStop(Color.Parse("#7A6456"), 1) },
+    };
+
     public static IBrush Solid(string hex) => new SolidColorBrush(Color.Parse(hex));
 }

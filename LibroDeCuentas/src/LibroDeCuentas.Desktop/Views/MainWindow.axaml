@@ -173,7 +173,7 @@
 
                 <!-- Cabecera de la tabla -->
                 <Border Background="#FAF3E9" Padding="20,10">
-                  <Grid ColumnDefinitions="68,*,130,130,140,56">
+                  <Grid ColumnDefinitions="88,*,130,130,140,56">
                     <Button Classes="plain" Command="{Binding ToggleSortCommand}" HorizontalAlignment="Left">
                       <TextBlock Classes="th" Text="{Binding SortLabel}" />
                     </Button>
@@ -186,7 +186,7 @@
 
                 <!-- Saldo inicial del mes -->
                 <Border Classes="row" IsVisible="{Binding ShowStartRow}" Background="#FDF9F2">
-                  <Grid ColumnDefinitions="68,*,130,130,140,56">
+                  <Grid ColumnDefinitions="88,*,130,130,140,56">
                     <TextBlock Grid.Column="1" Classes="mute" FontStyle="Italic" Text="{Binding StartLabel}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Classes="mute" FontStyle="Italic" Text="{Binding StartTotal}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
@@ -197,7 +197,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RowVm">
                       <Border Classes="row">
-                        <Grid ColumnDefinitions="68,*,130,130,140,56">
+                        <Grid ColumnDefinitions="88,*,130,130,140,56">
                           <TextBlock Classes="mute" Text="{Binding DateText}" VerticalAlignment="Center" />
                           <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="11">
                             <Border Width="36" Height="36" CornerRadius="12" Background="{Binding Tint}">
@@ -237,7 +237,7 @@
 
                 <!-- Totales -->
                 <Border Background="#FAF3E9" Padding="20,13" BorderBrush="#F0E7DB" BorderThickness="0,1,0,0" IsVisible="{Binding HasRows}">
-                  <Grid ColumnDefinitions="68,*,130,130,140,56">
+                  <Grid ColumnDefinitions="88,*,130,130,140,56">
                     <TextBlock Grid.Column="1" Text="{Binding FooterLabel}" FontWeight="Bold" />
                     <TextBlock Grid.Column="2" Text="{Binding FooterDebe}" Foreground="#B5524A" FontWeight="Bold" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="3" Text="{Binding FooterHaber}" Foreground="#5D8A63" FontWeight="Bold" HorizontalAlignment="Right" />
@@ -251,7 +251,7 @@
             <StackPanel Grid.Column="2" Spacing="20">
               <Border Classes="panel" Padding="20,18">
                 <StackPanel Spacing="2">
-                  <TextBlock Classes="h3" Text="Resumen del mes" Margin="0,0,0,8" />
+                  <TextBlock Classes="h3" Text="{Binding SummaryTitle}" Margin="0,0,0,8" />
                   <Grid ColumnDefinitions="*,Auto" Margin="0,7">
                     <TextBlock Classes="mute" Text="Entradas" />
                     <TextBlock Grid.Column="1" Text="{Binding SumIncome}" Foreground="#5D8A63" FontWeight="SemiBold" />

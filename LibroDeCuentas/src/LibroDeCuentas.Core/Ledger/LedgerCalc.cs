@@ -23,13 +23,14 @@ public sealed class MonthReport
 public static class LedgerCalc
 {
     /// <param name="bankId">null = total general (suma de todos los bancos).</param>
-    public static MonthReport BuildMonth(IReadOnlyList<Bank> banks, IReadOnlyList<Entry> entries, int? bankId, int year, int month)
+    public static MonthReport BuildMonth(IReadOnlyList<Bank> banks, IReadOnlyList<Entry> entries, int? bankId, int year, int month, bool fromStart = false)
     {
         var scopeBanks = banks.Where(b => !b.Archived && (bankId == null || b.Id == bankId)).ToList();
         var ids = scopeBanks.Select(b => b.Id).ToHashSet();
         var names = scopeBanks.ToDictionary(b => b.Id, b => b.Name);
-        var first = new DateOnly(year, month, 1);
-        var next = first.AddMonths(1);
+        var monthFirst = new DateOnly(year, month, 1);
+        var first = fromStart ? DateOnly.MinValue : monthFirst;   // fromStart: todo el historial hasta el final de ese mes
+        var next = monthFirst.AddMonths(1);
 
         var scoped = entries.Where(e => ids.Contains(e.BankId)).ToList();
         var start = scopeBanks.Sum(b => b.InitialCents) + scoped.Where(e => e.Date < first).Sum(e => e.NetCents);

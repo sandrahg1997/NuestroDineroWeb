@@ -56,6 +56,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private TypeFilter _typeFilter = TypeFilter.All;
     [ObservableProperty] private CategoryOption _categoryOption;
     [ObservableProperty] private bool _descending;
+    /// <summary>true = se ven TODOS los movimientos desde el principio hasta el saldo de la tarjeta «Total».</summary>
+    [ObservableProperty] private bool _showAll;
 
     partial void OnSelectedBankIdChanged(int? value) { CategoryOption = CategoryOptions[0]; Refresh(); }
     partial void OnYearChanged(int value) => Refresh();
@@ -64,6 +66,8 @@ public partial class MainViewModel : ObservableObject
     partial void OnTypeFilterChanged(TypeFilter value) => Refresh();
     partial void OnCategoryOptionChanged(CategoryOption value) => Refresh();
     partial void OnDescendingChanged(bool value) => Refresh();
+    partial void OnShowAllChanged(bool value) => Refresh();
+    [ObservableProperty] private string _summaryTitle = "Resumen del mes";
 
     // ---------------------------------------------------------------- Lo que se ve
 
@@ -137,6 +141,13 @@ public partial class MainViewModel : ObservableObject
 
         // Tarjetas y pestañas
         Cards.Clear();
+        if (_banks.Count > 1)
+        {
+            var active = _banks.Where(b => !b.Archived).ToList();
+            var totalNow = active.Sum(b => LedgerCalc.BankBalanceAtEndOfMonth(b, _entries, Year, Month));
+            Cards.Add(new BankCardVm(0, "Total", "Todos tus bancos juntos", Money.Format(totalNow),
+                "Ver todos los movimientos", ShowAll, Palette.Dark(), new RelayCommand(ShowEverything)));
+        }
         foreach (var b in _banks)
         {
             var end = LedgerCalc.BankBalanceAtEndOfMonth(b, _entries, Year, Month);
@@ -144,15 +155,15 @@ public partial class MainViewModel : ObservableObject
             var id = b.Id;
             Cards.Add(new BankCardVm(b.Id, b.Name, b.Kind, Money.Format(end),
                 $"{(delta >= 0 ? "▲" : "▼")} {Money.Format(Math.Abs(delta))} este mes",
-                SelectedBankId == id, Palette.Gradient(b.ColorIndex), new RelayCommand(() => SelectBank(id))));
+                SelectedBankId == id && !ShowAll, Palette.Gradient(b.ColorIndex), new RelayCommand(() => SelectBank(id))));
         }
         Tabs.Clear();
         foreach (var b in _banks)
         {
             var id = b.Id;
-            Tabs.Add(new TabVm(b.Name, SelectedBankId == id, new RelayCommand(() => SelectBank(id))));
+            Tabs.Add(new TabVm(b.Name, SelectedBankId == id && !ShowAll, new RelayCommand(() => SelectBank(id))));
         }
-        Tabs.Add(new TabVm("Total general", SelectedBankId == null, new RelayCommand(() => SelectBank(null))));
+        Tabs.Add(new TabVm("Total general", SelectedBankId == null && !ShowAll, new RelayCommand(() => SelectBank(null))));
 
         // Filtros
         Chips.Clear();
@@ -165,7 +176,7 @@ public partial class MainViewModel : ObservableObject
         if (_banks.Count == 0) { Rows.Clear(); CategoryBars.Clear(); HasRows = false; return; }
 
         // Informe del mes
-        var report = LedgerCalc.BuildMonth(_banks, _entries, SelectedBankId, Year, Month);
+        var report = LedgerCalc.BuildMonth(_banks, _entries, SelectedBankId, Year, Month, ShowAll);
         var filtered = FilterActive;
         var rows = LedgerCalc.Filter(report.Rows, Query, TypeFilter, CategoryOption.Key).ToList();
         if (Descending) rows.Reverse();
@@ -178,7 +189,7 @@ public partial class MainViewModel : ObservableObject
             var cat = Categories.Get(e.CategoryKey);
             var entryId = e.Id;
             Rows.Add(new RowVm(
-                $"{e.Date.Day} {MonthNames[e.Date.Month - 1][..3].ToLowerInvariant()}",
+                $"{e.Date.Day} {MonthNames[e.Date.Month - 1][..3].ToLowerInvariant()}" + (ShowAll ? $" {e.Date.Year % 100:00}" : ""),
                 e.Concept, cat.Name, cat.Emoji, Palette.Solid(cat.TintHex),
                 r.BankName, showBank,
                 e.DebeCents > 0 ? "− " + Money.Format(e.DebeCents) : "",
@@ -191,7 +202,8 @@ public partial class MainViewModel : ObservableObject
 
         HasRows = Rows.Count > 0;
         ShowStartRow = !filtered && !Descending;
-        StartLabel = $"Saldo a 1 de {MonthNames[Month - 1].ToLowerInvariant()}";
+        StartLabel = ShowAll ? "Saldo inicial" : $"Saldo a 1 de {MonthNames[Month - 1].ToLowerInvariant()}";
+        SummaryTitle = ShowAll ? "Resumen total" : "Resumen del mes";
         StartTotal = Money.Format(report.StartCents);
         IsFiltered = filtered;
         CountText = $"{rows.Count} de {report.Rows.Count} movimientos";
@@ -208,7 +220,7 @@ public partial class MainViewModel : ObservableObject
             EmptyText = "Prueba a quitar algún filtro.";
         }
 
-        FooterLabel = filtered ? "Suma de lo filtrado" : "Totales del mes";
+        FooterLabel = filtered ? "Suma de lo filtrado" : ShowAll ? "Totales hasta hoy" : "Totales del mes";
         FooterDebe = Money.Format(rows.Sum(r => r.Entry.DebeCents));
         FooterHaber = Money.Format(rows.Sum(r => r.Entry.HaberCents));
         FooterTotal = filtered ? "" : Money.Format(report.EndCents);
@@ -235,7 +247,19 @@ public partial class MainViewModel : ObservableObject
         HasCategories = CategoryBars.Count > 0;
     }
 
-    private void SelectBank(int? id) => SelectedBankId = id;
+    private void SelectBank(int? id)
+    {
+        var wasAll = ShowAll;
+        ShowAll = false;
+        if (SelectedBankId == id && wasAll) Refresh();
+        SelectedBankId = id;
+    }
+
+    private void ShowEverything()
+    {
+        SelectedBankId = null;
+        ShowAll = true;
+    }
 
     // ---------------------------------------------------------------- Comandos
 
