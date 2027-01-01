@@ -25,8 +25,8 @@ public sealed class ImportedBank
     public List<ImportedEntry> Entries { get; } = new();
     /// <summary>El «saldo actual» que calculó el propio Excel (para comprobar que coincide).</summary>
     public long? ExcelFinalCents { get; init; }
-    /// <summary>Este banco financia las tarjetas: cada Haber de una tarjeta es, por detrás, un Debe de este banco.</summary>
-    public bool FundsCards { get; init; }
+    /// <summary>Si es una tarjeta que se recarga sola desde un banco: el nombre de ese banco (celda D1 «Recargas desde BBVA:»).</summary>
+    public string? TopUpsFrom { get; init; }
     public long FinalCents => InitialCents + Entries.Sum(e => e.HaberCents - e.DebeCents);
 }
 
@@ -69,8 +69,9 @@ public static class ExcelImporter
                      : "Cuenta";
             var initial = ToCents(sheet.Number(InitialRow, 5) ?? 0);
             var expected = sheet.Number(2, 5) is { } e2 ? ToCents(e2) : (long?)null;
-            var fundsCards = sheet.Text(1, 4).StartsWith("Recargas", StringComparison.OrdinalIgnoreCase);
-            var bank = new ImportedBank { Name = name, SheetName = sheet.Name, Kind = kind, InitialCents = initial, ExcelFinalCents = expected, FundsCards = fundsCards };
+            var d1 = sheet.Text(1, 4);
+            var topUpsFrom = d1.StartsWith("Recargas desde ", StringComparison.OrdinalIgnoreCase) ? d1["Recargas desde ".Length..].Trim().TrimEnd(':').Trim() : null;
+            var bank = new ImportedBank { Name = name, SheetName = sheet.Name, Kind = kind, InitialCents = initial, ExcelFinalCents = expected, TopUpsFrom = topUpsFrom };
 
             for (var r = FirstRow; r <= sheet.MaxRow; r++)
             {
@@ -156,23 +157,27 @@ public static class ExcelImporter
     }
 
     /// <summary>
-    /// En el Excel, todo lo que entra (Haber) en una tarjeta es una recarga que sale sola del banco que las financia.
-    /// En la app se guarda como lo que es: un traspaso enlazado entre ese banco y la tarjeta.
+    /// En el Excel, la recarga de una tarjeta se apunta UNA vez, en el Debe del banco («Traspaso a Prepago M»),
+    /// y la tarjeta la recibe sola. En la app se guarda como lo que es: un traspaso enlazado banco ↔ tarjeta.
     /// </summary>
     private static void AddCardTopUps(ImportPlan plan)
     {
-        var funder = plan.Banks.FirstOrDefault(b => b.FundsCards);
-        if (funder == null) return;
-        foreach (var card in plan.Banks.Where(b => b.Kind == "Tarjeta" && b != funder))
+        foreach (var card in plan.Banks.Where(b => b.TopUpsFrom != null).ToList())
         {
+            var funder = plan.Banks.FirstOrDefault(b => string.Equals(b.Name, card.TopUpsFrom, StringComparison.OrdinalIgnoreCase));
+            if (funder == null)
+            {
+                plan.Warnings.Add($"{card.Name}: dice que se recarga desde «{card.TopUpsFrom}», pero no hay ninguna pestaña con ese nombre.");
+                continue;
+            }
             var n = 0;
-            foreach (var e in card.Entries.Where(e => e.HaberCents > 0).ToList())
+            foreach (var e in funder.Entries.Where(e => e.DebeCents > 0 && e.TransferKey == null && IsTransferConcept(e.Concept) && Mentions(e.Concept, card.Name)).ToList())
             {
                 var key = $"r-{card.Name}-{++n}";
                 e.TransferKey = key;
-                funder.Entries.Add(new ImportedEntry
+                card.Entries.Add(new ImportedEntry
                 {
-                    Row = e.Row, Date = e.Date, Concept = $"Recarga {card.Name}", DebeCents = e.HaberCents,
+                    Row = e.Row, Date = e.Date, Concept = $"Traspaso desde {funder.Name}", HaberCents = e.DebeCents,
                     Category = Categories.TransferKey, TransferKey = key,
                 });
             }

@@ -182,44 +182,47 @@ public class RecargasDeTarjetaTests
     private static string Fixture => Path.Combine(AppContext.BaseDirectory, "Fixtures", "libro-recargas.xlsx");
 
     [Fact]
-    public void El_haber_de_una_tarjeta_es_un_debe_automatico_del_banco_que_las_financia()
+    public void La_recarga_apuntada_en_el_debe_del_banco_llega_sola_a_la_tarjeta()
     {
         var plan = ExcelImporter.Parse(Fixture);
-        var bbva = plan.Banks.Single(b => b.Name == "BBVA");
-        Assert.True(bbva.FundsCards);
-        var recargas = bbva.Entries.Where(e => e.Concept.StartsWith("Recarga ")).OrderBy(e => e.Date).ToList();
-        Assert.Equal(new[] { "Recarga Prepago M", "Recarga Virtual" }, recargas.Select(e => e.Concept).ToArray());
-        Assert.Equal(new long[] { 10000, 5000 }, recargas.Select(e => e.DebeCents).ToArray());
-        Assert.All(recargas, e => Assert.Equal(Categories.TransferKey, e.Category));
-        Assert.Equal(2, plan.TransferCount);                                 // dos traspasos enlazados banco ↔ tarjeta
-        var cardSide = plan.Banks.Single(b => b.Name == "Prepago M").Entries.Single(e => e.HaberCents > 0);
-        Assert.Equal(recargas[0].TransferKey, cardSide.TransferKey);
+        Assert.Equal("BBVA", plan.Banks.Single(b => b.Name == "Prepago M").TopUpsFrom);
+        var m = plan.Banks.Single(b => b.Name == "Prepago M").Entries;
+        var recarga = m.Single(e => e.HaberCents > 0);
+        Assert.Equal("Traspaso desde BBVA", recarga.Concept);
+        Assert.Equal(10000, recarga.HaberCents);
+        Assert.Equal(new DateOnly(2027, 1, 5), recarga.Date);
+        Assert.Equal(Categories.TransferKey, recarga.Category);
+        var virt = plan.Banks.Single(b => b.Name == "Virtual").Entries;
+        Assert.Equal(5000, virt.Single(e => e.HaberCents > 0).HaberCents);
+        Assert.Equal(2, plan.TransferCount);                                  // dos traspasos enlazados banco ↔ tarjeta
+        var bbvaSide = plan.Banks.Single(b => b.Name == "BBVA").Entries.Single(e => e.Concept == "Traspaso a Prepago M");
+        Assert.Equal(bbvaSide.TransferKey, recarga.TransferKey);
     }
 
     [Fact]
     public void El_saldo_importado_coincide_con_el_que_calcula_el_excel()
     {
         var plan = ExcelImporter.Parse(Fixture);
-        Assert.Empty(plan.Warnings);                                         // ni descuadres ni filas raras
+        Assert.Empty(plan.Warnings);                                          // ni descuadres ni traspasos sueltos
         foreach (var b in plan.Banks)
             Assert.Equal(b.ExcelFinalCents, b.FinalCents);
     }
 
     [Fact]
-    public void Aplicar_deja_los_traspasos_enlazados_y_el_dinero_total_no_cambia()
+    public void Aplicar_deja_los_traspasos_enlazados_y_el_dinero_total_cuadra()
     {
-        var path = Path.Combine(Path.GetTempPath(), "libro-rec-" + Guid.NewGuid().ToString("N"), "libro.db");
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        Migrator.Migrate(path, Migrations.All, Path.Combine(Path.GetDirectoryName(path)!, "Copias"));
+        var dir = Path.Combine(Path.GetTempPath(), "libro-rec-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "libro.db");
+        Migrator.Migrate(path, Migrations.All, Path.Combine(dir, "Copias"));
         var db = new LedgerDb(path);
         var plan = ExcelImporter.Parse(Fixture);
         db.ApplyImport(plan.Banks);
         var entries = db.GetEntries();
         Assert.Equal(4, entries.Count(e => e.IsTransfer));
         Assert.All(entries.Where(e => e.IsTransfer).GroupBy(e => e.TransferId), g => Assert.Equal(2, g.Count()));
-        // el dinero total = saldos iniciales + lo que entra − lo que sale (sin contar traspasos, que suman cero)
-        var banks = db.GetBanks();
-        var total = banks.Sum(b => b.InitialCents) + entries.Sum(e => e.NetCents);
+        var total = db.GetBanks().Sum(b => b.InitialCents) + entries.Sum(e => e.NetCents);
         Assert.Equal(plan.Banks.Sum(b => b.FinalCents), total);
+        try { Directory.Delete(dir, true); } catch { }
     }
 }
