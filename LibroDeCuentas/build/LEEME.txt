@@ -24,6 +24,13 @@ DÓNDE ESTÁN TUS DATOS
   ~/Library/Application Support/LibroDeCuentas
 Dentro de la app: Ajustes > «Abrir la carpeta de datos».
 
+IMPORTAR TU EXCEL
+-----------------
+Ajustes > «Importar desde Excel…». Elige tu archivo «Libro de cuentas.xlsx».
+El Excel manda: lo que diga el Excel sustituye lo que tengas en la app en esos bancos.
+Antes te enseña un resumen y guarda una copia de seguridad. Puedes repetirlo cuando quieras
+(por ejemplo cada 15 días).
+
 COPIAS DE SEGURIDAD
 -------------------
  · La app hace una copia sola cada semana y otra antes de cada actualización

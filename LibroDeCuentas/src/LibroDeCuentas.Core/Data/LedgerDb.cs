@@ -85,6 +85,100 @@ SELECT last_insert_rowid();";
         cmd.ExecuteNonQuery();
     }
 
+
+    // ---------- Importar desde Excel (el Excel manda) ----------
+
+    /// <summary>
+    /// Sustituye, en una sola transacción, los datos de los bancos que vienen en el Excel:
+    /// crea los bancos que falten, pone su saldo inicial y reemplaza TODOS sus apuntes por los del Excel.
+    /// Los bancos que no están en el Excel no se tocan.
+    /// </summary>
+    public ImportResult ApplyImport(IReadOnlyList<Core.Import.ImportedBank> banks, DateTime? now = null)
+    {
+        var stamp = (now ?? DateTime.Now).ToString(StampFormat, CultureInfo.InvariantCulture);
+        using var c = Db.Open(Path);
+        using var tx = c.BeginTransaction();
+        int created = 0, updated = 0, removed = 0, added = 0;
+        var transferIds = new Dictionary<string, string>();
+        var existing = GetBanksIn(c, tx);
+
+        foreach (var ib in banks)
+        {
+            var bank = existing.FirstOrDefault(b => string.Equals(b.Name.Trim(), ib.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+            int bankId;
+            if (bank == null)
+            {
+                using var ins = c.CreateCommand();
+                ins.Transaction = tx;
+                ins.CommandText = @"INSERT INTO banks(name,kind,color_index,initial_cents,archived,sort_order)
+VALUES($n,$k,$c,$i,0,(SELECT COALESCE(MAX(sort_order),0)+1 FROM banks)); SELECT last_insert_rowid();";
+                ins.Parameters.AddWithValue("$n", ib.Name.Trim());
+                ins.Parameters.AddWithValue("$k", ib.Kind);
+                ins.Parameters.AddWithValue("$c", (existing.Count + created) % 6);
+                ins.Parameters.AddWithValue("$i", ib.InitialCents);
+                bankId = Convert.ToInt32(ins.ExecuteScalar());
+                created++;
+            }
+            else
+            {
+                bankId = bank.Id;
+                using var upd = c.CreateCommand();
+                upd.Transaction = tx;
+                upd.CommandText = "UPDATE banks SET initial_cents=$i, archived=0 WHERE id=$id;";
+                upd.Parameters.AddWithValue("$i", ib.InitialCents);
+                upd.Parameters.AddWithValue("$id", bankId);
+                upd.ExecuteNonQuery();
+                updated++;
+            }
+
+            using (var del = c.CreateCommand())
+            {
+                del.Transaction = tx;
+                del.CommandText = "DELETE FROM entries WHERE bank_id=$b;";
+                del.Parameters.AddWithValue("$b", bankId);
+                removed += del.ExecuteNonQuery();
+            }
+
+            foreach (var e in ib.Entries)
+            {
+                string? tid = null;
+                if (e.TransferKey != null)
+                {
+                    if (!transferIds.TryGetValue(e.TransferKey, out tid))
+                        transferIds[e.TransferKey] = tid = Guid.NewGuid().ToString("N");
+                }
+                Insert(c, tx, new Entry
+                {
+                    BankId = bankId, Date = e.Date, Concept = e.Concept, CategoryKey = e.Category,
+                    DebeCents = e.DebeCents, HaberCents = e.HaberCents, TransferId = tid,
+                });
+                added++;
+            }
+        }
+
+        // Un traspaso que se quedó sin pareja (su otro banco no está en el Excel) pasa a ser un apunte normal.
+        using (var fix = c.CreateCommand())
+        {
+            fix.Transaction = tx;
+            fix.CommandText = @"UPDATE entries SET transfer_id = NULL WHERE transfer_id IN
+(SELECT transfer_id FROM entries WHERE transfer_id IS NOT NULL GROUP BY transfer_id HAVING COUNT(*) <> 2);";
+            fix.ExecuteNonQuery();
+        }
+        tx.Commit();
+        return new ImportResult(created, updated, removed, added);
+    }
+
+    private static List<Bank> GetBanksIn(SqliteConnection c, SqliteTransaction tx)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT id,name FROM banks;";
+        using var r = cmd.ExecuteReader();
+        var list = new List<Bank>();
+        while (r.Read()) list.Add(new Bank { Id = r.GetInt32(0), Name = r.GetString(1) });
+        return list;
+    }
+
     // ---------- Apuntes ----------
 
     public List<Entry> GetEntries()
@@ -205,3 +299,5 @@ VALUES($b,$d,$c,$k,$de,$ha,$t,$ts); SELECT last_insert_rowid();";
         return Convert.ToInt64(cmd.ExecuteScalar());
     }
 }
+
+public sealed record ImportResult(int BanksCreated, int BanksUpdated, int EntriesRemoved, int EntriesAdded);

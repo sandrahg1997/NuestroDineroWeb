@@ -317,6 +317,16 @@ public sealed partial class SettingsDialogVm : DialogViewModel
     }
 
     [RelayCommand]
+    private async Task ImportExcelAsync()
+    {
+        var files = Main.Files;
+        if (files == null) return;
+        var source = await files.PickOpenAsync("Elige tu Excel «Libro de cuentas»", "xlsx", "Excel (.xlsx)");
+        if (source == null) return;
+        Main.StartImport(source);
+    }
+
+    [RelayCommand]
     private async Task ExportCsvAsync()
     {
         var files = Main.Files;

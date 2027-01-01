@@ -17,4 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\LibroDeCuentas.Desktop\LibroDeCuentas.Desktop.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\LibroDeCuentas.Tests\Fixtures\libro-ejemplo.xlsx" Link="Fixtures\libro-ejemplo.xlsx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\LibroDeCuentas.Core\LibroDeCuentas.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures\*.xlsx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

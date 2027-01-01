@@ -9,6 +9,7 @@ public static class BackupService
     public const string MigrationPrefix = "antes-de-actualizar";
     public const string RestorePrefix = "antes-de-restaurar";
     public const string AutoPrefix = "auto";
+    public const string ImportPrefix = "antes-de-importar";
 
     /// <summary>Crea "{prefijo}-{fecha}.db" dentro de la carpeta de copias y devuelve su ruta.</summary>
     public static string CreateBackup(string dbPath, string backupDir, string prefix, DateTime? now = null)

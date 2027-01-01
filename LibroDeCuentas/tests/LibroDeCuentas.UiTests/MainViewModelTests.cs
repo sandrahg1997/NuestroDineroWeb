@@ -286,4 +286,56 @@ public class MainViewModelTests
         vm.RestoreFrom(Path.Combine(s.Dir, "no-existe.db"));
         Assert.IsType<ConfirmDialogVm>(vm.Dialog);        // explica el problema, no se rompe
     }
+
+    private static string ExcelFixture => Path.Combine(AppContext.BaseDirectory, "Fixtures", "libro-ejemplo.xlsx");
+
+    [AvaloniaFact]
+    public void ImportarExcel_pideConfirmacion_yElExcelManda()
+    {
+        using var s = new Sandbox(demo: true);
+        var vm = s.NewVm();
+        Assert.Equal(3, vm.Cards.Count);
+
+        vm.StartImport(ExcelFixture);
+        var d = Assert.IsType<ConfirmDialogVm>(vm.Dialog);
+        Assert.Equal("¿Importar este Excel?", d.Title);
+        Assert.Contains("El Excel manda", d.Message);
+        Assert.Contains("• BBVA: 6 movimientos", d.Message);
+        Assert.Contains("Traspasos entre bancos: 1", d.Message);
+        Assert.Contains("Avisos", d.Message);
+        Assert.Equal(3, vm.Cards.Count);                    // todavía no ha cambiado nada
+
+        d.ConfirmCommand.Execute(null);
+
+        Assert.Null(vm.Dialog);
+        Assert.Equal(8, vm.Cards.Count);                    // BBVA y Santander ya existían (mismo nombre); Remunerada se queda; 5 nuevos
+        Assert.Equal(6 + 2, s.Db.GetEntries().Count(e => s.Db.GetBanks().Single(b => b.Id == e.BankId).Name is "BBVA" or "Virtual"));
+        Assert.DoesNotContain(s.Db.GetEntries(), e => e.Concept == "Alquiler");   // apuntes de la demo en BBVA: desaparecen, manda el Excel
+        Assert.Contains(System.IO.Directory.GetFiles(s.Paths.BackupDir), f => Path.GetFileName(f).StartsWith("antes-de-importar"));
+    }
+
+    [AvaloniaFact]
+    public void ImportarExcel_cancelar_noCambiaNada()
+    {
+        using var s = new Sandbox(demo: true);
+        var vm = s.NewVm();
+        var before = s.Db.GetEntries().Count;
+        vm.StartImport(ExcelFixture);
+        vm.CloseDialog();
+        Assert.Equal(before, s.Db.GetEntries().Count);
+        Assert.Equal(3, s.Db.GetBanks().Count);
+    }
+
+    [AvaloniaFact]
+    public void ImportarExcel_archivoRaro_explicaElProblema()
+    {
+        using var s = new Sandbox(demo: true);
+        var vm = s.NewVm();
+        var bad = Path.Combine(s.Dir, "roto.xlsx");
+        File.WriteAllText(bad, "no soy un excel");
+        vm.StartImport(bad);
+        var d = Assert.IsType<ConfirmDialogVm>(vm.Dialog);
+        Assert.Equal("No se puede importar", d.Title);
+        Assert.Contains("xlsx", d.Message);
+    }
 }

@@ -46,6 +46,21 @@ La app no está notarizada por Apple (eso cuesta 99 $/año), así que `Instalar.
 «descargado» y la firma en local. Los pasos para quien la reciba están en `build/LEEME.txt`.
 El flujo `.github/workflows/libro-de-cuentas.yml` hace lo mismo en un Mac de GitHub y deja el `.zip` como artefacto.
 
+## Importar desde el Excel «Libro de cuentas»
+
+Ajustes → **Importar desde Excel…**. El **Excel manda**: al importar, en cada banco que venga en el Excel se
+sustituyen **todos** sus apuntes y su saldo inicial por lo que diga el Excel (no hay duplicados y las
+correcciones hechas en el Excel se reflejan). Los bancos que no están en el Excel no se tocan.
+
+- Cada pestaña con las columnas `Fecha · Concepto · Debe · Haber · Saldo` (fila 4) es un banco. El nombre sale de la
+  celda B1 y el saldo inicial de E5. Se saltan `Resumen`, `Gastos` y las hojas de hipoteca.
+- Los traspasos (`Traspaso a…` en el Debe y `Traspaso desde…` en el Haber, misma fecha e importe) se emparejan y
+  se guardan como traspasos enlazados. Los que no tienen pareja se importan como apuntes normales, con aviso.
+- La categoría se adivina por el concepto (`CategoryGuesser`); se puede corregir a mano en la app.
+- Antes de aplicar se muestra un resumen y se guarda una copia de seguridad (`antes-de-importar-…` en «Copias»).
+- Se comprueba que el saldo resultante coincide con el «saldo actual» calculado por el Excel; si no, avisa.
+- No necesita librerías: `XlsxReader` lee el `.xlsx` (un zip con XML) directamente.
+
 ## Dónde se guardan los datos
 `~/Library/Application Support/LibroDeCuentas/` → `libro.db` y la carpeta `Copias/`.
 **Siempre fuera de la app**, así que sustituir o actualizar la app nunca toca los datos.

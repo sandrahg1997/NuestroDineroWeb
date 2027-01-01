@@ -373,6 +373,55 @@ public partial class MainViewModel : ObservableObject
                 });
     }
 
+    // ---------- Importar desde Excel (el Excel manda) ----------
+
+    public void StartImport(string file)
+    {
+        Core.Import.ImportPlan plan;
+        try { plan = Core.Import.ExcelImporter.Parse(file); }
+        catch (Core.Import.ImportException ex)
+        {
+            Dialog = new ConfirmDialogVm(this, "No se puede importar", ex.Message, "Entendido", () => { }, isDanger: false);
+            return;
+        }
+        catch (Exception ex)
+        {
+            Dialog = new ConfirmDialogVm(this, "No se pudo leer el Excel", ex.Message, "Entendido", () => { }, isDanger: false);
+            return;
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("El Excel manda: en cada banco de esta lista, lo que tengas ahora en la app se sustituye por lo que dice el Excel. Antes se guarda una copia de seguridad, por si te arrepientes.");
+        sb.AppendLine();
+        foreach (var b in plan.Banks)
+            sb.AppendLine($"• {b.Name}: {b.Entries.Count} movimientos · saldo {Money.Format(b.FinalCents)}");
+        if (plan.TransferCount > 0) { sb.AppendLine(); sb.AppendLine($"Traspasos entre bancos: {plan.TransferCount}."); }
+        if (plan.Warnings.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"Avisos ({plan.Warnings.Count}):");
+            foreach (var w in plan.Warnings.Take(5)) sb.AppendLine("– " + w);
+            if (plan.Warnings.Count > 5) sb.AppendLine($"– … y {plan.Warnings.Count - 5} más.");
+        }
+        Dialog = new ConfirmDialogVm(this, "¿Importar este Excel?", sb.ToString().TrimEnd(), "Importar", () => ApplyImport(plan), isDanger: false);
+    }
+
+    public void ApplyImport(Core.Import.ImportPlan plan)
+    {
+        try
+        {
+            BackupService.CreateBackup(Db.Path, Paths.BackupDir, BackupService.ImportPrefix);
+            BackupService.Prune(Paths.BackupDir, BackupService.ImportPrefix, 5);
+            Db.ApplyImport(plan.Banks);
+            Reload();
+            ShowToast($"Importado desde Excel: {plan.EntryCount} movimientos ✓");
+        }
+        catch (Exception ex)
+        {
+            Dialog = new ConfirmDialogVm(this, "No se pudo importar", "No se ha cambiado nada. " + ex.Message, "Entendido", () => { }, isDanger: false);
+        }
+    }
+
     public void RestoreFrom(string file)
     {
         try

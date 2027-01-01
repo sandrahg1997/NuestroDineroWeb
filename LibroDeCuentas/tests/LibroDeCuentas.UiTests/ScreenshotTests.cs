@@ -38,6 +38,10 @@ public class ScreenshotTests
         Shots.Save(w, "5-ajustes");
         vm.CloseDialog();
 
+        vm.StartImport(Path.Combine(AppContext.BaseDirectory, "Fixtures", "libro-ejemplo.xlsx"));
+        Shots.Save(w, "5b-importar-excel");
+        vm.CloseDialog();
+
         vm.NewTransferCommand.Execute(null);
         ((TransferDialogVm)vm.Dialog!).AmountText = "250";
         Shots.Save(w, "6-traspaso");
